@@ -20,6 +20,10 @@ import { BirthdayWishesPage } from "@/components/wishes/BirthdayWishesPage";
 import { CuratedPortraitsPage } from "@/components/curated/CuratedPortraitsPage";
 import { ThousandNamesPage } from "@/components/names/ThousandNamesPage";
 import { DreamsOfFuturePage } from "@/components/dreams/DreamsOfFuturePage";
+import {
+  DriveSessionProvider,
+  useDriveSession
+} from "@/components/drive/DriveSessionProvider";
 import { IS_STATIC_PREVIEW } from "@/lib/media-url";
 
 export type Stage =
@@ -92,8 +96,17 @@ function resolveInitialHashStage(): Stage | null {
 }
 
 export function Experience() {
+  return (
+    <DriveSessionProvider>
+      <ExperienceInner />
+    </DriveSessionProvider>
+  );
+}
+
+function ExperienceInner() {
   const [stage, setStage] = useState<Stage>("checking");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const drive = useDriveSession();
 
   useEffect(() => {
     const hashStage = resolveInitialHashStage();
@@ -219,7 +232,7 @@ export function Experience() {
                 <span>Chapters ({PAGES.length})</span>
               </button>
 
-              {!IS_STATIC_PREVIEW && (
+              {!IS_STATIC_PREVIEW ? (
                 <button
                   type="button"
                   onClick={handleLogout}
@@ -229,7 +242,23 @@ export function Experience() {
                   <Lock size={12} />
                   <span className="hidden sm:inline">Lock</span>
                 </button>
-              )}
+              ) : drive?.hasOAuthConfig ? (
+                <button
+                  type="button"
+                  onClick={() => (drive.connected ? drive.disconnectDrive() : drive.connectDrive())}
+                  disabled={drive.connecting}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
+                >
+                  <Lock size={12} />
+                  <span>
+                    {drive.connecting
+                      ? "Connecting..."
+                      : drive.connected
+                        ? "Disconnect Drive"
+                        : "Sign In for Photos"}
+                  </span>
+                </button>
+              ) : null}
             </div>
           </div>
 

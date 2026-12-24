@@ -20,6 +20,7 @@ import { AuthedImage } from "@/components/shared/AuthedImage";
 import { PhotoLightbox } from "@/components/shared/PhotoLightbox";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
 import { FloralFrameAccent } from "@/components/floral/FloralFrameAccent";
+import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 import { DownloadQueueBar } from "@/components/shared/DownloadQueueBar";
 import { useSequentialDownload } from "@/hooks/useSequentialDownload";
 
@@ -35,6 +36,8 @@ export function HappyBirthday2026() {
   const [paused, setPaused] = useState(false);
   const [selectedGroup, setSelectedGroup] = useState<string>("All");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const drive = useDriveSession();
+  const canDownload = !IS_STATIC_PREVIEW || Boolean(drive?.connected);
   const { state: dlState, startQueue, cancel: cancelDl, dismiss: dismissDl } = useSequentialDownload();
 
   useEffect(() => {
@@ -78,6 +81,8 @@ export function HappyBirthday2026() {
     startQueue(
       filteredGalleryPhotos.map((p) => ({
         id: p.id,
+        mediaKey: p.imageKey,
+        variant: "full",
         url: getMediaUrl(p.imageKey, "full", {
           download: true,
           filename: `${p.id}.webp`
@@ -267,7 +272,7 @@ export function HappyBirthday2026() {
               </h2>
             </div>
 
-            {!IS_STATIC_PREVIEW && (
+            {canDownload && (
               <button
                 type="button"
                 onClick={handleDownloadAll}

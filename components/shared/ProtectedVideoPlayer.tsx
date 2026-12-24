@@ -1,8 +1,9 @@
 "use client";
 
-import { forwardRef } from "react";
+import { forwardRef, useEffect, useState } from "react";
 import { Film } from "lucide-react";
 import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 import type { RiverVideo } from "@/types/video";
 
 interface ProtectedVideoPlayerProps {
@@ -14,11 +15,90 @@ interface ProtectedVideoPlayerProps {
 }
 
 /**
- * Streams authenticated MP4s in server mode (`preload="none"`, manual play only)
- * and renders a clean romantic memory frame when media APIs are not hosted.
+ * Plays authenticated video via `/api/media` (server mode) or via
+ * authorized browser Google OAuth (`drive.readonly` in RAM) on GitHub Pages.
  */
 export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoPlayerProps>(
   function ProtectedVideoPlayer({ video, onPlay, onPause, onEnded, className }, ref) {
+    const drive = useDriveSession();
+    const [driveVideoUrl, setDriveVideoUrl] = useState<string | null>(null);
+    const [drivePosterUrl, setDrivePosterUrl] = useState<string | null>(null);
+    const [loadingVideo, setLoadingVideo] = useState(false);
+
+    useEffect(() => {
+      setDriveVideoUrl(null);
+      setDrivePosterUrl(null);
+      if (!drive?.connected) return;
+      let cancelled = false;
+      const urls: string[] = [];
+
+      drive.fetchDriveMediaBlob(video.videoKey, "video-poster").then((blob) => {
+        if (!cancelled && blob) {
+          const u = URL.createObjectURL(blob);
+          urls.push(u);
+          setDrivePosterUrl(u);
+        }
+      }).catch(() => {});
+
+      return () => {
+        cancelled = true;
+        for (const u of urls) URL.revokeObjectURL(u);
+      };
+    }, [video.videoKey, drive]);
+
+    async function handleLoadDriveVideo() {
+      if (!drive?.connected || loadingVideo) return;
+      setLoadingVideo(true);
+      try {
+        const blob = await drive.fetchDriveMediaBlob(video.videoKey, "video-web");
+        if (blob) {
+          setDriveVideoUrl(URL.createObjectURL(blob));
+        }
+      } finally {
+        setLoadingVideo(false);
+      }
+    }
+
+    if (IS_STATIC_PREVIEW && drive?.connected) {
+      if (driveVideoUrl) {
+        return (
+          <video
+            ref={ref}
+            controls
+            playsInline
+            poster={drivePosterUrl ?? undefined}
+            src={driveVideoUrl}
+            onPlay={onPlay}
+            onPause={onPause}
+            onEnded={onEnded}
+            className={className}
+          />
+        );
+      }
+      return (
+        <div
+          className={`relative flex min-h-[260px] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-gold/40 bg-black ${className ?? ""}`}
+        >
+          {drivePosterUrl && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={drivePosterUrl}
+              alt={video.title}
+              className="h-full max-h-[460px] w-full object-contain opacity-85"
+            />
+          )}
+          <button
+            type="button"
+            onClick={handleLoadDriveVideo}
+            disabled={loadingVideo}
+            className="absolute rounded-full border-2 border-gold bg-burgundy/90 px-6 py-2.5 text-xs uppercase tracking-[0.2em] text-gold shadow-xl transition hover:bg-gold hover:text-burgundy disabled:opacity-60"
+          >
+            {loadingVideo ? "Loading Video..." : "Load & Play Video"}
+          </button>
+        </div>
+      );
+    }
+
     if (IS_STATIC_PREVIEW) {
       return (
         <div
@@ -57,7 +137,36 @@ interface ProtectedVideoPosterProps {
 }
 
 export function ProtectedVideoPoster({ video, className }: ProtectedVideoPosterProps) {
+  const drive = useDriveSession();
+  const [posterUrl, setPosterUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!IS_STATIC_PREVIEW || !drive?.connected) {
+      setPosterUrl(null);
+      return;
+    }
+    let cancelled = false;
+    let revoked: string | null = null;
+    drive.fetchDriveMediaBlob(video.videoKey, "video-poster").then((blob) => {
+      if (!cancelled && blob) {
+        revoked = URL.createObjectURL(blob);
+        setPosterUrl(revoked);
+      }
+    }).catch(() => {});
+
+    return () => {
+      cancelled = true;
+      if (revoked) URL.revokeObjectURL(revoked);
+    };
+  }, [video.videoKey, drive]);
+
   if (IS_STATIC_PREVIEW) {
+    if (posterUrl) {
+      return (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={posterUrl} alt={video.title} loading="lazy" className={className} />
+      );
+    }
     return (
       <div
         className={`flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#340a1a] via-[#54162d] to-[#1b050d] px-4 text-center ${className ?? ""}`}

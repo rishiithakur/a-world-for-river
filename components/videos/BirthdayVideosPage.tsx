@@ -21,6 +21,7 @@ import {
   ProtectedVideoPlayer,
   ProtectedVideoPoster
 } from "@/components/shared/ProtectedVideoPlayer";
+import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 import { DownloadQueueBar } from "@/components/shared/DownloadQueueBar";
 import { useSequentialDownload } from "@/hooks/useSequentialDownload";
 
@@ -66,6 +67,8 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
   const [selectedVideoId, setSelectedVideoId] = useState<string>(videos[0]?.id ?? "");
   const [isPlaying, setIsPlaying] = useState(false);
   const playerRef = useRef<HTMLVideoElement | null>(null);
+  const drive = useDriveSession();
+  const canDownload = !IS_STATIC_PREVIEW || Boolean(drive?.connected);
   const { state: dlState, startQueue, cancel: cancelDl, dismiss: dismissDl } = useSequentialDownload();
 
   const selectedIdx = useMemo(
@@ -117,6 +120,8 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
     startQueue(
       filteredVideos.map((v) => ({
         id: v.id,
+        mediaKey: v.videoKey,
+        variant: "video-web",
         url: getMediaUrl(v.videoKey, "video-web", {
           download: true,
           filename: v.downloadFilename
@@ -293,7 +298,7 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
             ))}
           </div>
 
-          {!IS_STATIC_PREVIEW && (
+          {canDownload && (
             <button
               type="button"
               onClick={handleDownloadAllVideos}

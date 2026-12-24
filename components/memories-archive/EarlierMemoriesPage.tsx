@@ -15,6 +15,7 @@ import {
   ProtectedVideoPlayer,
   ProtectedVideoPoster
 } from "@/components/shared/ProtectedVideoPlayer";
+import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 import { DownloadQueueBar } from "@/components/shared/DownloadQueueBar";
 import { useSequentialDownload } from "@/hooks/useSequentialDownload";
 
@@ -54,6 +55,8 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
   const [selectedGroup, setSelectedGroup] = useState<string>("All");
   const [activeVideo, setActiveVideo] = useState<RiverVideo | null>(archiveVideos[0] ?? null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const drive = useDriveSession();
+  const canDownload = !IS_STATIC_PREVIEW || Boolean(drive?.connected);
   const { state: dlState, startQueue, cancel: cancelDl, dismiss: dismissDl } = useSequentialDownload();
 
   const filteredPhotos = useMemo(() => {
@@ -70,6 +73,8 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
     startQueue(
       filteredPhotos.map((p) => ({
         id: p.id,
+        mediaKey: p.imageKey,
+        variant: "full",
         url: getMediaUrl(p.imageKey, "full", {
           download: true,
           filename: `${p.id}.webp`
@@ -84,6 +89,8 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
     startQueue(
       archiveVideos.map((v) => ({
         id: v.id,
+        mediaKey: v.videoKey,
+        variant: "video-web",
         url: getMediaUrl(v.videoKey, "video-web", {
           download: true,
           filename: v.downloadFilename
@@ -143,7 +150,7 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
             ))}
           </div>
 
-          {!IS_STATIC_PREVIEW && filteredPhotos.length > 0 && (
+          {canDownload && filteredPhotos.length > 0 && (
             <button
               type="button"
               onClick={handleDownloadAllPhotos}
@@ -238,7 +245,7 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
                 </div>
               </div>
 
-              {!IS_STATIC_PREVIEW && (
+              {canDownload && (
                 <button
                   type="button"
                   onClick={handleDownloadAllVideos}

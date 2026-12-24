@@ -9,6 +9,7 @@ import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 import { AuthedImage } from "@/components/shared/AuthedImage";
 import { PhotoLightbox } from "@/components/shared/PhotoLightbox";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
+import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 import { DownloadQueueBar } from "@/components/shared/DownloadQueueBar";
 import { useSequentialDownload } from "@/hooks/useSequentialDownload";
 
@@ -30,6 +31,8 @@ export function CuratedPortraitsPage() {
 
   const [filter, setFilter] = useState<"all" | "portraits" | "keepsakes">("all");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const drive = useDriveSession();
+  const canDownload = !IS_STATIC_PREVIEW || Boolean(drive?.connected);
   const { state: dlState, startQueue, cancel: cancelDl, dismiss: dismissDl } = useSequentialDownload();
 
   const displayed = useMemo(() => {
@@ -47,6 +50,8 @@ export function CuratedPortraitsPage() {
     startQueue(
       displayed.map((p) => ({
         id: p.id,
+        mediaKey: p.imageKey,
+        variant: "full",
         url: getMediaUrl(p.imageKey, "full", {
           download: true,
           filename: `${p.id}.webp`
@@ -96,7 +101,7 @@ export function CuratedPortraitsPage() {
             ))}
           </div>
 
-          {!IS_STATIC_PREVIEW && (
+          {canDownload && (
             <button
               type="button"
               onClick={handleDownloadAll}

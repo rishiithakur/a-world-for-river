@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Download, X } from "lucide-react";
 import type { RiverPhoto } from "@/types/photo";
 import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 import { AuthedImage } from "@/components/shared/AuthedImage";
 
 interface PhotoLightboxProps {
@@ -19,8 +20,24 @@ interface PhotoLightboxProps {
  * keyboard navigation (Escape / Left / Right), and aspect-ratio preservation.
  */
 export function PhotoLightbox({ photos, activeIndex, onClose, onChangeIndex }: PhotoLightboxProps) {
+  const drive = useDriveSession();
   const isOpen = activeIndex !== null && activeIndex >= 0 && activeIndex < photos.length;
   const activePhoto = isOpen ? photos[activeIndex] : null;
+
+  async function handleDriveSingleDownload(e: React.MouseEvent) {
+    e.stopPropagation();
+    if (!activePhoto || !drive?.connected) return;
+    const blob = await drive.fetchDriveMediaBlob(activePhoto.imageKey, "full");
+    if (!blob) return;
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = u;
+    a.download = `${activePhoto.id}.webp`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(u), 1500);
+  }
 
   useEffect(() => {
     if (!isOpen || activeIndex === null) return;
@@ -113,7 +130,7 @@ export function PhotoLightbox({ photos, activeIndex, onClose, onChangeIndex }: P
                 {activeIndex + 1} / {photos.length}
                 {activePhoto.year ? ` · ${activePhoto.year}` : ""}
               </p>
-              {!IS_STATIC_PREVIEW && (
+              {!IS_STATIC_PREVIEW ? (
                 <a
                   href={getMediaUrl(activePhoto.imageKey, "full", {
                     download: true,
@@ -126,7 +143,16 @@ export function PhotoLightbox({ photos, activeIndex, onClose, onChangeIndex }: P
                   <Download size={13} />
                   <span>Download Photograph</span>
                 </a>
-              )}
+              ) : drive?.connected ? (
+                <button
+                  type="button"
+                  onClick={handleDriveSingleDownload}
+                  className="mt-3 inline-flex items-center gap-2 rounded-full border border-gold/65 bg-burgundy/90 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy"
+                >
+                  <Download size={13} />
+                  <span>Download Photograph</span>
+                </button>
+              ) : null}
             </div>
           </motion.div>
         </motion.div>

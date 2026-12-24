@@ -1,9 +1,13 @@
 "use client";
 
 import { useCallback, useRef, useState } from "react";
+import type { MediaVariant } from "@/lib/storage/types";
+import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 
 export interface DownloadQueueItem {
   id: string;
+  mediaKey?: string;
+  variant?: MediaVariant;
   url: string;
   filename: string;
   label: string;
@@ -40,6 +44,7 @@ export function useSequentialDownload() {
   const [state, setState] = useState<SequentialDownloadState>(INITIAL_STATE);
   const abortRef = useRef<AbortController | null>(null);
   const cancelledRef = useRef(false);
+  const drive = useDriveSession();
 
   const cancel = useCallback(() => {
     cancelledRef.current = true;
@@ -92,14 +97,21 @@ export function useSequentialDownload() {
       abortRef.current = controller;
 
       try {
-        const res = await fetch(item.url, {
-          credentials: "include",
-          signal: controller.signal
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const blob = await res.blob();
-        if (cancelledRef.current) break;
+        let blob: Blob | null = null;
+        if (drive?.connected && item.mediaKey && item.variant) {
+          blob = await drive.fetchDriveMediaBlob(item.mediaKey, item.variant, controller.signal);
+        } else {
+          const res = await fetch(item.url, {
+            credentials: "include",
+            signal: controller.signal
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          blob = await res.blob();
+        }
+        if (!blob || cancelledRef.current) {
+          if (!blob) throw new Error("Missing file");
+          break;
+        }
 
         const objectUrl = URL.createObjectURL(blob);
         const anchor = document.createElement("a");

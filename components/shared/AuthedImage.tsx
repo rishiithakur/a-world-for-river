@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Heart } from "lucide-react";
 import type { MediaVariant } from "@/lib/storage/types";
 import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 
 interface AuthedImageProps {
   imageKey: string;
@@ -33,6 +34,7 @@ export function AuthedImage({
   const [inView, setInView] = useState(!lazy);
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  const drive = useDriveSession();
 
   useEffect(() => {
     if (!lazy || inView) return;
@@ -55,7 +57,8 @@ export function AuthedImage({
   }, [lazy, inView]);
 
   useEffect(() => {
-    if (IS_STATIC_PREVIEW || !inView) return;
+    const canReadDrive = Boolean(drive?.connected);
+    if ((IS_STATIC_PREVIEW && !canReadDrive) || !inView) return;
     let cancelled = false;
     const urls: string[] = [];
 
@@ -64,6 +67,13 @@ export function AuthedImage({
       variant === "medium" && isHighDensity ? "full" : variant;
 
     const loadVariant = async (v: MediaVariant): Promise<string> => {
+      if (canReadDrive && drive) {
+        const blob = await drive.fetchDriveMediaBlob(imageKey, v);
+        if (!blob) throw new Error("Drive file not indexed");
+        const url = URL.createObjectURL(blob);
+        urls.push(url);
+        return url;
+      }
       const res = await fetch(getMediaUrl(imageKey, v), { credentials: "include" });
       if (!res.ok) throw new Error(`media fetch failed (${res.status})`);
       const blob = await res.blob();
@@ -96,9 +106,9 @@ export function AuthedImage({
       cancelled = true;
       for (const u of urls) URL.revokeObjectURL(u);
     };
-  }, [imageKey, variant, progressive, inView]);
+  }, [imageKey, variant, progressive, inView, drive]);
 
-  if (IS_STATIC_PREVIEW) {
+  if (IS_STATIC_PREVIEW && !drive?.connected) {
     const compact = variant === "thumb";
     return (
       <div
