@@ -17,7 +17,7 @@ jobs:
       - name: Privacy audit (ensure no personal media or secrets in Git)
         shell: bash
         run: |
-          if git ls-files | grep -E '\.(mp4|mov|avi|mkv|webp|tiff|tif)$|(^|/)\.env(\.|$)' ; then
+          if git ls-files | grep -vE '(^|/)\.env\.example$' | grep -E '\.(mp4|mov|avi|mkv|webp|tiff|tif)$|(^|/)\.env(\.|$)' ; then
             echo "ERROR: Private media or .env file detected in Git index!"
             exit 1
           fi
