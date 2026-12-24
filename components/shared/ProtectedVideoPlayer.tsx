@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef } from "react";
-import { Film, Lock } from "lucide-react";
+import { Film } from "lucide-react";
 import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 import type { RiverVideo } from "@/types/video";
 
@@ -14,8 +14,8 @@ interface ProtectedVideoPlayerProps {
 }
 
 /**
- * Plays session-authenticated `/api/media` video streams when connected to a backend,
- * or renders an honest protected preview state on static GitHub Pages.
+ * Streams authenticated MP4s in server mode (`preload="none"`, manual play only)
+ * and renders a clean romantic memory frame when media APIs are not hosted.
  */
 export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoPlayerProps>(
   function ProtectedVideoPlayer({ video, onPlay, onPause, onEnded, className }, ref) {
@@ -30,10 +30,6 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
           <p className="text-[11px] uppercase tracking-[0.26em] text-gold/85">{video.section}</p>
           <h3 className="max-w-md font-title text-xl text-ivory sm:text-2xl">{video.title}</h3>
           <p className="max-w-md font-cinematic text-base text-blush/90">{video.description}</p>
-          <span className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-gold/45 bg-black/35 px-3.5 py-1 text-[10px] uppercase tracking-[0.2em] text-gold">
-            <Lock size={11} />
-            <span>Private Video Stream · Available After Server Sign-In</span>
-          </span>
         </div>
       );
     }
@@ -68,10 +64,6 @@ export function ProtectedVideoPoster({ video, className }: ProtectedVideoPosterP
       >
         <Film size={22} className="text-gold/85" />
         <p className="line-clamp-2 font-title text-sm text-ivory">{video.title}</p>
-        <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.16em] text-gold/80">
-          <Lock size={10} />
-          <span>Protected Stream</span>
-        </span>
       </div>
     );
   }

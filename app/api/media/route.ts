@@ -4,6 +4,7 @@ import { verifySessionToken } from "@/lib/auth/session";
 import { birthdayConfig } from "@/config/birthday";
 import { getAllPhotoKeys } from "@/config/photos";
 import { getMediaStorage } from "@/lib/storage";
+import { GoogleDriveMediaStorageAdapter } from "@/lib/storage/gdrive-adapter";
 import type { MediaVariant } from "@/lib/storage/types";
 
 export const runtime = "nodejs";
@@ -98,6 +99,33 @@ export async function GET(req: NextRequest) {
 
   const wantsDownload = req.nextUrl.searchParams.get("download") === "1";
   const customFilename = req.nextUrl.searchParams.get("filename");
+
+  // Stream via authenticated Google Drive API v3 proxy when STORAGE_PROVIDER=gdrive
+  if (storage instanceof GoogleDriveMediaStorageAdapter) {
+    const driveRes = await storage.streamDriveFile(
+      mediaKey,
+      rawVariant,
+      req.headers.get("range")
+    );
+    if (!driveRes || !driveRes.body) {
+      return new NextResponse("Not found", { status: 404 });
+    }
+    const headers: Record<string, string> = {
+      "Content-Type": driveRes.headers.get("content-type") ?? "application/octet-stream",
+      "Cache-Control": "private, max-age=3600",
+      "Accept-Ranges": "bytes",
+      "X-Content-Type-Options": "nosniff"
+    };
+    const cr = driveRes.headers.get("content-range");
+    const cl = driveRes.headers.get("content-length");
+    if (cr) headers["Content-Range"] = cr;
+    if (cl) headers["Content-Length"] = cl;
+    if (wantsDownload) {
+      const downloadName = sanitizeDownloadFilename(customFilename || `${mediaKey}.bin`);
+      headers["Content-Disposition"] = `attachment; filename="${downloadName}"`;
+    }
+    return new NextResponse(driveRes.body, { status: driveRes.status, headers });
+  }
 
   // Stream via fs.createReadStream when resolveMediaFile is supported (avoids buffering large videos in RAM)
   if (storage.resolveMediaFile) {

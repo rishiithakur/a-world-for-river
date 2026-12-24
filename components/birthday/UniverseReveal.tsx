@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Gift, Maximize2 } from "lucide-react";
+import { motion } from "framer-motion";
+import { Maximize2 } from "lucide-react";
 import { universeRevealContent, surpriseInteractionsContent } from "@/config/content";
 import { getBirthdayCakePhoto } from "@/config/photos";
 import { AuthedImage } from "@/components/shared/AuthedImage";
@@ -22,8 +22,7 @@ import { ConfettiBurst } from "@/components/celebration/ConfettiBurst";
  * is supplied), and the interactive 3-tiered candle-blowing & cake-cutting cake.
  */
 export function UniverseReveal({ onContinue }: { onContinue: () => void }) {
-  const [opened, setOpened] = useState(false);
-  const [confettiOn, setConfettiOn] = useState(false);
+  const [confettiOn, setConfettiOn] = useState(true);
   const [cakeLightboxIdx, setCakeLightboxIdx] = useState<number | null>(null);
   const cakePhoto = useMemo(() => getBirthdayCakePhoto(), []);
 
@@ -32,62 +31,19 @@ export function UniverseReveal({ onContinue }: { onContinue: () => void }) {
     setTimeout(() => setConfettiOn(true), 40);
   }
 
-  function openSurprise() {
-    setOpened(true);
-    triggerConfetti();
-  }
-
   return (
     <motion.section
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 1.02 }}
       transition={{ duration: 0.9 }}
-      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-4 py-16 text-center sm:px-6 md:py-20"
+      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-4 pb-16 pt-24 text-center sm:px-6 md:pb-20 md:pt-28"
     >
       <FloralEnvironment variant="petal-shower" />
-      {opened && <FloatingBalloons />}
+      <FloatingBalloons />
       <ConfettiBurst active={confettiOn} />
 
       <div className="relative z-20 flex w-full max-w-4xl flex-col items-center">
-        <AnimatePresence mode="wait">
-          {!opened ? (
-            <motion.div
-              key="gift-box"
-              initial={{ opacity: 0, scale: 0.9 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 1.12 }}
-              transition={{ duration: 0.65 }}
-              className="flex flex-col items-center px-4"
-            >
-              <p className="text-[11px] uppercase tracking-[0.38em] text-gold/85 sm:text-xs">
-                {universeRevealContent.eyebrow}
-              </p>
-
-              <motion.button
-                type="button"
-                onClick={openSurprise}
-                whileHover={{ scale: 1.05, y: -4 }}
-                whileTap={{ scale: 0.95 }}
-                animate={{ y: [0, -8, 0] }}
-                transition={{ y: { duration: 3, repeat: Infinity, ease: "easeInOut" } }}
-                className="relative mt-10 flex h-44 w-44 flex-col items-center justify-center rounded-3xl border-2 border-gold/75 bg-gradient-to-br from-velvet/70 via-darkRose/80 to-burgundy shadow-[0_0_60px_rgba(201,166,107,0.35)] sm:h-52 sm:w-52"
-              >
-                <FloralFrameAccent />
-                <Gift size={56} className="text-gold drop-shadow" />
-                <span className="mt-4 font-title text-sm uppercase tracking-[0.22em] text-ivory">
-                  Tap to Open
-                </span>
-              </motion.button>
-
-              <h1 className="text-shadow-gold mt-8 font-title text-3xl text-ivory sm:text-5xl">
-                {universeRevealContent.unboxTitle}
-              </h1>
-              <p className="mt-3 max-w-md font-cinematic text-lg italic text-blush/85 sm:text-xl">
-                {universeRevealContent.unboxSubtitle}
-              </p>
-            </motion.div>
-          ) : (
             <motion.div
               key="celebration"
               initial={{ opacity: 0, y: 20 }}
@@ -220,8 +176,6 @@ export function UniverseReveal({ onContinue }: { onContinue: () => void }) {
                 Begin Her Story
               </button>
             </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {cakePhoto && (

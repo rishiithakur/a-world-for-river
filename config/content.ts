@@ -18,12 +18,12 @@
 
 export const entranceContent = {
   eyebrow: "Enchanted Rose Garden",
-  headline: "Someone special has a little universe waiting for her.",
+  headline: "A World Made for River",
   welcome: "Welcome, River.",
-  subtitle: "Take a deep breath... a little surprise is waiting just beyond this door.",
-  passwordPlaceholder: "Enter the secret key",
-  enterLabel: "Open the Surprise",
-  genericError: "Nope, wrong key! Try again, Sweetie (hint: someone's very special date 😉)."
+  subtitle: "",
+  passwordPlaceholder: "Enter password",
+  enterLabel: "Enter",
+  genericError: "Invalid password. Please try again."
 };
 
 export const universeRevealContent = {
@@ -255,8 +255,8 @@ export const happyBirthday2026Content = {
   eyebrow: "25 December 2026 · Celebration & Gifts",
   heading: "Happy Birthday, River",
   subheading:
-    "Every photograph from tonight's celebration, your birthday cake, your keepsakes, and the love prepared just for you.",
-  slideshowNote: "Advancing every 2 seconds · Pause, step through, or open the full gallery anytime"
+    "Every photograph from this celebration — the cake, gifts, handwritten wishes, and moments prepared just for you.",
+  slideshowNote: "Advancing smoothly · Pause, step through, or browse every photograph below"
 };
 
 export const christmasFamilyContent = {

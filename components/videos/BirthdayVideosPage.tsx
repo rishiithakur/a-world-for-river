@@ -9,12 +9,9 @@ import {
   Download,
   Film,
   Heart,
-  Lock,
   Pause,
-  Play,
-  Sparkles
+  Play
 } from "lucide-react";
-import { birthdayVideosContent } from "@/config/content";
 import { getBirthdayCollectionVideos, getVideoSections } from "@/config/videos";
 import type { RiverVideo, VideoSection } from "@/types/video";
 import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
@@ -23,11 +20,25 @@ import {
   ProtectedVideoPlayer,
   ProtectedVideoPoster
 } from "@/components/shared/ProtectedVideoPlayer";
+import { DownloadQueueBar } from "@/components/shared/DownloadQueueBar";
+import { useSequentialDownload } from "@/hooks/useSequentialDownload";
 
 interface BirthdayVideosPageProps {
-  onVideoPlayStateChange?: (isPlaying: boolean) => void;
-  onNavigateMemories2025: () => void;
+  mode: "personal" | "celebration";
 }
+
+const PERSONAL_SECTIONS = new Set<VideoSection>([
+  "Personal Messages",
+  "Birthday Wishes",
+  "What I Love About You",
+  "My Feelings and Promises",
+  "Dreams of Our Future"
+]);
+
+const CELEBRATION_SECTIONS = new Set<VideoSection>([
+  "Celebration & Special Memories",
+  "Family Wishes & Christmas Love"
+]);
 
 function formatDuration(seconds: number): string {
   const total = Math.max(0, Math.round(seconds));
@@ -37,26 +48,24 @@ function formatDuration(seconds: number): string {
 }
 
 /**
- * Dedicated "Birthday Videos & Personal Messages" Page:
- * Feels like opening personal video letters recorded straight from the heart,
- * organized by theme, with lazy-loaded video streaming (`preload="none"`),
- * custom thumbnails, individual play/pause, prev/next controls, and single-file downloads.
+ * Organized Video Experience separated cleanly by page purpose:
+ * - "personal": Personal video letters from Rishii + Printed Letter reading
+ * - "celebration": 2026 Birthday Night, Cake Song, All Gifts, & Family wishes
+ * Includes fullscreen-capable theater player, custom thumbnails, individual downloads,
+ * and sequential "Download All Videos" queue (zero ZIP archives).
  */
-export function BirthdayVideosPage({
-  onVideoPlayStateChange,
-  onNavigateMemories2025
-}: BirthdayVideosPageProps) {
-  const videos = useMemo(() => getBirthdayCollectionVideos(), []);
-  const sections = useMemo(
-    () =>
-      getVideoSections(videos).filter((sec) => sec !== "Archive 2025 Memories"),
-    [videos]
-  );
+export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
+  const videos = useMemo(() => {
+    const allowed = mode === "personal" ? PERSONAL_SECTIONS : CELEBRATION_SECTIONS;
+    return getBirthdayCollectionVideos().filter((v) => allowed.has(v.section));
+  }, [mode]);
 
+  const sections = useMemo(() => getVideoSections(videos), [videos]);
   const [activeSection, setActiveSection] = useState<"All" | VideoSection>("All");
   const [selectedVideoId, setSelectedVideoId] = useState<string>(videos[0]?.id ?? "");
   const [isPlaying, setIsPlaying] = useState(false);
   const playerRef = useRef<HTMLVideoElement | null>(null);
+  const { state: dlState, startQueue, cancel: cancelDl, dismiss: dismissDl } = useSequentialDownload();
 
   const selectedIdx = useMemo(
     () => Math.max(0, videos.findIndex((v) => v.id === selectedVideoId)),
@@ -69,9 +78,13 @@ export function BirthdayVideosPage({
     return sections.filter((s) => s === activeSection);
   }, [sections, activeSection]);
 
+  const filteredVideos = useMemo(() => {
+    if (activeSection === "All") return videos;
+    return videos.filter((v) => v.section === activeSection);
+  }, [videos, activeSection]);
+
   function selectVideo(video: RiverVideo, autoScroll = true) {
     setIsPlaying(false);
-    onVideoPlayStateChange?.(false);
     setSelectedVideoId(video.id);
     if (autoScroll) {
       setTimeout(() => {
@@ -96,31 +109,51 @@ export function BirthdayVideosPage({
     selectVideo(videos[nextIdx], false);
   }
 
+  function handleDownloadAllVideos() {
+    startQueue(
+      filteredVideos.map((v) => ({
+        id: v.id,
+        url: getMediaUrl(v.videoKey, "video-web", {
+          download: true,
+          filename: v.downloadFilename
+        }),
+        filename: v.downloadFilename,
+        label: v.title
+      }))
+    );
+  }
+
+  const pageMeta =
+    mode === "personal"
+      ? {
+          eyebrow: "Recorded Straight From the Heart",
+          heading: "Special Video Messages",
+          subheading:
+            "Every video letter recorded for you — my wishes, what I love about you, my honest feelings, and my dreams of forever."
+        }
+      : {
+          eyebrow: "25 December 2026 · Celebration, Song & Gifts",
+          heading: "Birthday Celebration & Gift Videos",
+          subheading:
+            "The birthday candlelit song, evening celebration setup, family wishes, and every gift prepared for you."
+        };
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.7 }}
-      className="garden-vignette relative min-h-screen overflow-hidden bg-burgundy px-4 pb-24 pt-24 text-ivory sm:px-8 md:pt-28"
-    >
+    <section className="garden-vignette relative min-h-screen overflow-hidden bg-burgundy px-4 pb-20 pt-24 text-ivory sm:px-8 md:pt-28">
       <FloralEnvironment variant="petal-shower" />
 
       <div className="relative z-10 mx-auto max-w-6xl">
-        {/* Heading */}
         <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.38em] text-gold/85">
-            {birthdayVideosContent.eyebrow}
-          </p>
+          <p className="text-xs uppercase tracking-[0.38em] text-gold/85">{pageMeta.eyebrow}</p>
           <h1 className="text-shadow-gold mt-3 font-title text-4xl text-ivory sm:text-5xl">
-            {birthdayVideosContent.heading}
+            {pageMeta.heading}
           </h1>
           <p className="mx-auto mt-3 max-w-2xl font-cinematic text-lg italic text-blush/90 sm:text-xl">
-            {birthdayVideosContent.subheading}
+            {pageMeta.subheading}
           </p>
         </div>
 
-        {/* Active Luxury Theater Player */}
+        {/* Theater Player */}
         {activeVideo && (
           <div
             id="video-letter-theater"
@@ -133,18 +166,9 @@ export function BirthdayVideosPage({
                     key={activeVideo.videoKey}
                     ref={playerRef}
                     video={activeVideo}
-                    onPlay={() => {
-                      setIsPlaying(true);
-                      onVideoPlayStateChange?.(true);
-                    }}
-                    onPause={() => {
-                      setIsPlaying(false);
-                      onVideoPlayStateChange?.(false);
-                    }}
-                    onEnded={() => {
-                      setIsPlaying(false);
-                      onVideoPlayStateChange?.(false);
-                    }}
+                    onPlay={() => setIsPlaying(true)}
+                    onPause={() => setIsPlaying(false)}
+                    onEnded={() => setIsPlaying(false)}
                     className={
                       activeVideo.orientation === "portrait"
                         ? "max-h-[540px] w-auto max-w-full rounded-xl object-contain"
@@ -175,95 +199,101 @@ export function BirthdayVideosPage({
                     </span>
                     <span>·</span>
                     <span>{activeVideo.shortLabel}</span>
-                    <span>·</span>
-                    <span>Stream-ready ({activeVideo.webSizeMb} MB)</span>
                   </div>
                 </div>
 
-                {/* Theater Action Buttons */}
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={toggleTheaterPlayPause}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-gold bg-gold px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-burgundy transition hover:bg-ivory"
-                  >
-                    {isPlaying ? <Pause size={15} /> : <Play size={15} />}
-                    <span>{isPlaying ? "Pause Video" : "Play Message"}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => stepVideo(-1)}
-                    aria-label="Previous video"
-                    className="rounded-full border border-gold/50 bg-darkRose/70 p-2.5 text-gold transition hover:bg-gold hover:text-burgundy"
-                  >
-                    <ChevronLeft size={18} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => stepVideo(1)}
-                    aria-label="Next video"
-                    className="rounded-full border border-gold/50 bg-darkRose/70 p-2.5 text-gold transition hover:bg-gold hover:text-burgundy"
-                  >
-                    <ChevronRight size={18} />
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {IS_STATIC_PREVIEW ? (
-                    <span className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-gold/45 bg-burgundy/60 px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-gold/80">
-                      <Lock size={13} />
-                      <span>Download Disabled in Static Preview</span>
-                    </span>
-                  ) : (
-                    <a
-                      href={getMediaUrl(activeVideo.videoKey, "video-web", {
-                        download: true,
-                        filename: activeVideo.downloadFilename
-                      })}
-                      download={activeVideo.downloadFilename}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-gold/55 bg-burgundy/80 px-4 py-2.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
+                {!IS_STATIC_PREVIEW && (
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <button
+                      type="button"
+                      onClick={toggleTheaterPlayPause}
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border-2 border-gold bg-gold px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.2em] text-burgundy transition hover:bg-ivory"
                     >
-                      <Download size={14} />
-                      <span>Download Video ({activeVideo.webSizeMb} MB)</span>
-                    </a>
-                  )}
-                </div>
+                      {isPlaying ? <Pause size={15} /> : <Play size={15} />}
+                      <span>{isPlaying ? "Pause Video" : "Play Video"}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => stepVideo(-1)}
+                      aria-label="Previous video"
+                      className="rounded-full border border-gold/50 bg-darkRose/70 p-2.5 text-gold transition hover:bg-gold hover:text-burgundy"
+                    >
+                      <ChevronLeft size={18} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stepVideo(1)}
+                      aria-label="Next video"
+                      className="rounded-full border border-gold/50 bg-darkRose/70 p-2.5 text-gold transition hover:bg-gold hover:text-burgundy"
+                    >
+                      <ChevronRight size={18} />
+                    </button>
+                  </div>
+                )}
+
+                {!IS_STATIC_PREVIEW && (
+                  <a
+                    href={getMediaUrl(activeVideo.videoKey, "video-web", {
+                      download: true,
+                      filename: activeVideo.downloadFilename
+                    })}
+                    download={activeVideo.downloadFilename}
+                    className="inline-flex items-center justify-center gap-2 rounded-full border border-gold/55 bg-burgundy/80 px-4 py-2.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
+                  >
+                    <Download size={14} />
+                    <span>Download Video ({activeVideo.webSizeMb} MB)</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>
         )}
 
-        {/* Section Filter Bar */}
-        <div className="mt-12 flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveSection("All")}
-            className={`rounded-full border px-4 py-1.5 text-xs uppercase tracking-[0.2em] transition ${
-              activeSection === "All"
-                ? "border-gold bg-gold font-medium text-burgundy"
-                : "border-gold/40 bg-darkRose/45 text-blush hover:border-gold"
-            }`}
-          >
-            All Sections ({videos.length})
-          </button>
-          {sections.map((sec) => (
+        {/* Filters + Sequential Download All Videos */}
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-b border-gold/25 pb-5">
+          <div className="flex flex-wrap items-center gap-2">
             <button
-              key={sec}
               type="button"
-              onClick={() => setActiveSection(sec)}
-              className={`rounded-full border px-4 py-1.5 text-xs uppercase tracking-[0.18em] transition ${
-                activeSection === sec
+              onClick={() => setActiveSection("All")}
+              className={`rounded-full border px-4 py-1.5 text-xs uppercase tracking-[0.2em] transition ${
+                activeSection === "All"
                   ? "border-gold bg-gold font-medium text-burgundy"
                   : "border-gold/40 bg-darkRose/45 text-blush hover:border-gold"
               }`}
             >
-              {sec}
+              All ({videos.length})
             </button>
-          ))}
+            {sections.map((sec) => (
+              <button
+                key={sec}
+                type="button"
+                onClick={() => setActiveSection(sec)}
+                className={`rounded-full border px-4 py-1.5 text-xs uppercase tracking-[0.18em] transition ${
+                  activeSection === sec
+                    ? "border-gold bg-gold font-medium text-burgundy"
+                    : "border-gold/40 bg-darkRose/45 text-blush hover:border-gold"
+                }`}
+              >
+                {sec}
+              </button>
+            ))}
+          </div>
+
+          {!IS_STATIC_PREVIEW && (
+            <button
+              type="button"
+              onClick={handleDownloadAllVideos}
+              disabled={dlState.active || filteredVideos.length === 0}
+              className="inline-flex items-center gap-2 rounded-full border-2 border-gold bg-gold/15 px-5 py-2 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
+            >
+              <Download size={14} />
+              <span>Download All Videos ({filteredVideos.length})</span>
+            </button>
+          )}
         </div>
 
-        {/* Organized Video Letter Sections */}
+        {/* Organized Cards */}
         <div className="mt-10 space-y-12">
           {displayedSections.map((sec) => {
             const items = videos.filter((v) => v.section === sec);
@@ -281,7 +311,7 @@ export function BirthdayVideosPage({
                     return (
                       <article
                         key={video.id}
-                        className={`group flex flex-col overflow-hidden rounded-2xl border-2 p-2.5 transition shadow-xl shadow-black/50 ${
+                        className={`group flex flex-col overflow-hidden rounded-2xl border-2 p-2.5 shadow-xl shadow-black/50 transition ${
                           isSelected
                             ? "border-gold bg-gradient-to-b from-ivory to-blush/30 text-burgundy ring-2 ring-gold/50"
                             : "border-gold/45 bg-gradient-to-b from-ivory to-magnolia text-burgundy hover:border-gold"
@@ -300,15 +330,15 @@ export function BirthdayVideosPage({
                             video={video}
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                           />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
+                          <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-transparent" />
                           <span className="absolute left-3 top-3 rounded-full border border-gold/50 bg-burgundy/85 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.2em] text-gold">
                             {video.shortLabel}
                           </span>
                           <span className="absolute right-3 top-3 rounded-full border border-gold/35 bg-black/70 px-2.5 py-0.5 text-[11px] text-ivory">
                             {formatDuration(video.durationSeconds)}
                           </span>
-                          <div className="absolute flex h-14 w-14 items-center justify-center rounded-full border-2 border-gold bg-burgundy/85 text-gold shadow-lg transition group-hover:scale-110 group-hover:bg-gold group-hover:text-burgundy">
-                            {isSelected && isPlaying ? <Pause size={22} /> : <Play size={22} className="ml-0.5" />}
+                          <div className="absolute flex h-12 w-12 items-center justify-center rounded-full border-2 border-gold bg-burgundy/85 text-gold shadow-lg transition group-hover:scale-110 group-hover:bg-gold group-hover:text-burgundy">
+                            {isSelected && isPlaying ? <Pause size={20} /> : <Play size={20} className="ml-0.5" />}
                           </div>
                         </div>
 
@@ -327,15 +357,10 @@ export function BirthdayVideosPage({
                               className="inline-flex items-center gap-1.5 rounded-full bg-burgundy px-4 py-1.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-velvet hover:text-ivory"
                             >
                               <Film size={13} />
-                              <span>{isSelected ? "Loaded Above" : "Watch Message"}</span>
+                              <span>{isSelected ? "Selected" : "Watch"}</span>
                             </button>
 
-                            {IS_STATIC_PREVIEW ? (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-gold/45 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-darkRose/80">
-                                <Lock size={11} />
-                                <span>Protected</span>
-                              </span>
-                            ) : (
+                            {!IS_STATIC_PREVIEW && (
                               <a
                                 href={getMediaUrl(video.videoKey, "video-web", {
                                   download: true,
@@ -358,18 +383,9 @@ export function BirthdayVideosPage({
             );
           })}
         </div>
-
-        <div className="mt-16 text-center">
-          <button
-            type="button"
-            onClick={onNavigateMemories2025}
-            className="inline-flex items-center gap-2 rounded-full border-2 border-gold/60 bg-darkRose/70 px-8 py-3.5 text-xs uppercase tracking-[0.26em] text-gold transition hover:bg-gold hover:text-burgundy"
-          >
-            <Sparkles size={15} />
-            <span>Visit 2025 & Earlier Memories Archive</span>
-          </button>
-        </div>
       </div>
-    </motion.div>
+
+      <DownloadQueueBar state={dlState} onCancel={cancelDl} onDismiss={dismissDl} />
+    </section>
   );
 }

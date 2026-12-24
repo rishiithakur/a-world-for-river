@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Heart, Lock } from "lucide-react";
+import { Heart } from "lucide-react";
 import type { MediaVariant } from "@/lib/storage/types";
 import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 
@@ -16,10 +16,9 @@ interface AuthedImageProps {
 }
 
 /**
- * Renders a photo by fetching it from /api/media (cookie-authenticated)
- * and turning the response into an object URL.
- * Supports progressive loading (thumbnail preview followed by medium/full WebP,
- * upgrading automatically on high-DPR displays) and intersection-based lazy loading.
+ * Fetches cookie-authenticated photographs from `/api/media` via progressive tiers
+ * (`thumb` -> `medium`/`full`). In static mode without backend media, displays a clean
+ * illustrated memory frame with zero broken requests or technical notices.
  */
 export function AuthedImage({
   imageKey,
@@ -81,7 +80,7 @@ export function AuthedImage({
             const thumbUrl = await loadVariant("thumb");
             if (!cancelled) setSrc(thumbUrl);
           } catch {
-            // Ignore thumb error and still try full/target variant
+            // Continue directly to requested variant
           }
         }
         const hiUrl = await loadVariant(targetVariant);
@@ -107,14 +106,10 @@ export function AuthedImage({
         className={`flex flex-col items-center justify-center gap-2 rounded-lg border border-gold/30 bg-gradient-to-br from-[#3b0e20] via-[#591831] to-[#270815] p-4 text-center text-blush/90 ${className ?? ""}`}
         style={style}
       >
-        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/45 bg-burgundy/80 text-gold">
-          <Heart size={15} className="fill-rose/60 text-gold" />
+        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/45 bg-burgundy/80 text-gold">
+          <Heart size={14} className="fill-rose/65 text-gold" />
         </div>
-        <p className="line-clamp-2 font-title text-xs text-ivory sm:text-sm">{alt}</p>
-        <span className="inline-flex items-center gap-1 rounded-full border border-gold/35 bg-black/25 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.16em] text-gold/85">
-          <Lock size={9} />
-          <span>Protected Photo · Private Server Only</span>
-        </span>
+        <p className="line-clamp-2 font-cinematic text-sm italic text-ivory/90">{alt}</p>
       </div>
     );
   }

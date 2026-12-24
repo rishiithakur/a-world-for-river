@@ -1,11 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { Heart, Maximize2, RotateCcw } from "lucide-react";
 import { getFinalRevealPhotos } from "@/config/photos";
 import { heartbeatContent } from "@/config/content";
-import { birthdayConfig } from "@/config/birthday";
 import { AuthedImage } from "@/components/shared/AuthedImage";
 import { PhotoLightbox } from "@/components/shared/PhotoLightbox";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
@@ -20,13 +19,11 @@ import { FloralFrameAccent } from "@/components/floral/FloralFrameAccent";
 export function HeartbeatReveal({ onContinue }: { onContinue: () => void }) {
   const [phase, setPhase] = useState<"beat" | "reveal">("beat");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
   const photos = useMemo(() => getFinalRevealPhotos(), []);
 
   useEffect(() => {
     if (phase !== "beat") return;
-    audioRef.current?.play().catch(() => {});
-    const timer = setTimeout(() => setPhase("reveal"), 3600);
+    const timer = setTimeout(() => setPhase("reveal"), 2400);
     return () => clearTimeout(timer);
   }, [phase]);
 
@@ -50,7 +47,6 @@ export function HeartbeatReveal({ onContinue }: { onContinue: () => void }) {
       className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-5 py-20 text-center"
     >
       <FloralEnvironment variant="petal-shower" />
-      <audio ref={audioRef} src={birthdayConfig.music.heartbeatTrack} />
 
       <div className="relative z-10 flex w-full max-w-6xl flex-col items-center">
         {phase === "beat" && (

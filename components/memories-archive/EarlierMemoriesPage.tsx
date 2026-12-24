@@ -2,9 +2,8 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, Download, Film, Heart, Lock, Maximize2, Play } from "lucide-react";
-import { earlierMemoriesContent } from "@/config/content";
-import { getEarlierMemoryPhotos, getFinalPortraitPhotos } from "@/config/photos";
+import { Clock, Download, Film, Maximize2, Play } from "lucide-react";
+import { getEarlierMemoryPhotos } from "@/config/photos";
 import { getArchiveVideos } from "@/config/videos";
 import type { RiverPhoto } from "@/types/photo";
 import type { RiverVideo } from "@/types/video";
@@ -16,9 +15,11 @@ import {
   ProtectedVideoPlayer,
   ProtectedVideoPoster
 } from "@/components/shared/ProtectedVideoPlayer";
+import { DownloadQueueBar } from "@/components/shared/DownloadQueueBar";
+import { useSequentialDownload } from "@/hooks/useSequentialDownload";
 
 interface EarlierMemoriesPageProps {
-  onVideoPlayStateChange?: (isPlaying: boolean) => void;
+  era: "2025" | "early-2026";
 }
 
 function formatDuration(sec: number): string {
@@ -27,18 +28,20 @@ function formatDuration(sec: number): string {
 }
 
 /**
- * Separate "2025 & Earlier Memories" Experience:
- * Keeps 2025 birthday photos/videos, handwritten love sketches, earlier gifts,
- * and River's curated Final Photos portraits distinctly organized apart from Dec 2026.
+ * Separated Archive Pages:
+ * - era="2025": December & August 2025 birthday celebrations, necklaces, sketches, & 6 archive videos
+ * - era="early-2026": Feb 2026 red roses/penguin/chocolates gifts & May 2026 handwritten notes/snapshots
+ * Includes sequential "Download All Photos" & "Download All Videos" queues without ZIP archives.
  */
-export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesPageProps) {
-  const archivePhotos = useMemo(() => getEarlierMemoryPhotos(), []);
-  const finalPortraits = useMemo(() => getFinalPortraitPhotos(), []);
-  const archiveVideos = useMemo(() => getArchiveVideos(), []);
-
-  const allViewablePhotos = useMemo(
-    () => [...archivePhotos, ...finalPortraits],
-    [archivePhotos, finalPortraits]
+export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
+  const targetYear = era === "2025" ? 2025 : 2026;
+  const archivePhotos = useMemo(
+    () => getEarlierMemoryPhotos().filter((p) => (p.year ?? 2025) === targetYear),
+    [targetYear]
+  );
+  const archiveVideos = useMemo(
+    () => (era === "2025" ? getArchiveVideos() : []),
+    [era]
   );
 
   const categories = useMemo(() => {
@@ -51,6 +54,7 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
   const [selectedGroup, setSelectedGroup] = useState<string>("All");
   const [activeVideo, setActiveVideo] = useState<RiverVideo | null>(archiveVideos[0] ?? null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
+  const { state: dlState, startQueue, cancel: cancelDl, dismiss: dismissDl } = useSequentialDownload();
 
   const filteredPhotos = useMemo(() => {
     if (selectedGroup === "All") return archivePhotos;
@@ -58,52 +62,101 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
   }, [archivePhotos, selectedGroup]);
 
   function openLightbox(photo: RiverPhoto) {
-    const idx = allViewablePhotos.findIndex((p) => p.id === photo.id);
+    const idx = archivePhotos.findIndex((p) => p.id === photo.id);
     if (idx >= 0) setLightboxIdx(idx);
   }
 
+  function handleDownloadAllPhotos() {
+    startQueue(
+      filteredPhotos.map((p) => ({
+        id: p.id,
+        url: getMediaUrl(p.imageKey, "full", {
+          download: true,
+          filename: `${p.id}.webp`
+        }),
+        filename: `${p.id}.webp`,
+        label: p.title
+      }))
+    );
+  }
+
+  function handleDownloadAllVideos() {
+    startQueue(
+      archiveVideos.map((v) => ({
+        id: v.id,
+        url: getMediaUrl(v.videoKey, "video-web", {
+          download: true,
+          filename: v.downloadFilename
+        }),
+        filename: v.downloadFilename,
+        label: v.title
+      }))
+    );
+  }
+
+  const header =
+    era === "2025"
+      ? {
+          eyebrow: "August & December 2025",
+          heading: "Our 2025 Memories",
+          subheading:
+            "Last year's December 25th birthday celebration, custom 'River' & 'Irmak' necklaces, handwritten notes, and 2025 video memories."
+        }
+      : {
+          eyebrow: "February & May 2026",
+          heading: "Earlier 2026 Moments & Surprises",
+          subheading:
+            "Valentine red roses, penguin keepsakes, handwritten drawings, and everyday smiles saved earlier this year."
+        };
+
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: 0.7 }}
-      className="garden-vignette relative min-h-screen overflow-hidden bg-burgundy px-4 pb-24 pt-24 text-ivory sm:px-8 md:pt-28"
-    >
+    <section className="garden-vignette relative min-h-screen overflow-hidden bg-burgundy px-4 pb-20 pt-24 text-ivory sm:px-8 md:pt-28">
       <FloralEnvironment variant="magnolia-drift" />
 
       <div className="relative z-10 mx-auto max-w-6xl">
         <div className="text-center">
-          <p className="text-xs uppercase tracking-[0.38em] text-gold/85">
-            {earlierMemoriesContent.eyebrow}
-          </p>
+          <p className="text-xs uppercase tracking-[0.38em] text-gold/85">{header.eyebrow}</p>
           <h1 className="text-shadow-gold mt-3 font-title text-4xl text-ivory sm:text-5xl">
-            {earlierMemoriesContent.heading}
+            {header.heading}
           </h1>
           <p className="mx-auto mt-3 max-w-2xl font-cinematic text-lg italic text-blush/90 sm:text-xl">
-            {earlierMemoriesContent.subheading}
+            {header.subheading}
           </p>
         </div>
 
-        {/* Archive Category Filter */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-          {categories.map((cat) => (
+        {/* Category Filter & Download All Photos */}
+        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-b border-gold/25 pb-5">
+          <div className="flex flex-wrap items-center gap-2">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedGroup(cat)}
+                className={`rounded-full border px-4 py-1.5 text-xs uppercase tracking-[0.18em] transition ${
+                  selectedGroup === cat
+                    ? "border-gold bg-gold font-medium text-burgundy"
+                    : "border-gold/40 bg-darkRose/45 text-blush hover:border-gold"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {!IS_STATIC_PREVIEW && filteredPhotos.length > 0 && (
             <button
-              key={cat}
               type="button"
-              onClick={() => setSelectedGroup(cat)}
-              className={`rounded-full border px-4 py-1.5 text-xs uppercase tracking-[0.18em] transition ${
-                selectedGroup === cat
-                  ? "border-gold bg-gold font-medium text-burgundy"
-                  : "border-gold/40 bg-darkRose/45 text-blush hover:border-gold"
-              }`}
+              onClick={handleDownloadAllPhotos}
+              disabled={dlState.active}
+              className="inline-flex items-center gap-2 rounded-full border-2 border-gold bg-gold/15 px-5 py-2 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
             >
-              {cat}
+              <Download size={14} />
+              <span>Download All Photos ({filteredPhotos.length})</span>
             </button>
-          ))}
+          )}
         </div>
 
-        {/* Categorized Archive Photo Grid */}
+        {/* Photos Grid */}
         <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {filteredPhotos.map((photo, idx) => (
             <motion.div
@@ -111,7 +164,7 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
               initial={{ opacity: 0, y: 16 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.1 }}
-              transition={{ delay: Math.min(idx * 0.03, 0.3), duration: 0.45 }}
+              transition={{ delay: Math.min(idx * 0.03, 0.25), duration: 0.45 }}
               className="group flex flex-col overflow-hidden rounded-2xl border-2 border-gold/45 bg-gradient-to-b from-ivory to-magnolia p-2.5 text-burgundy shadow-xl shadow-black/50"
             >
               <div
@@ -138,9 +191,9 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
               <div className="flex flex-1 flex-col justify-between px-2 pb-1 pt-3">
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.2em] text-velvet">
-                    {photo.memoryGroup ?? "Archive"}
+                    {photo.memoryGroup ?? "Memory"}
                   </p>
-                  <h3 className="mt-1 font-title text-lg text-burgundy">{photo.title}</h3>
+                  <h2 className="mt-1 font-title text-lg text-burgundy">{photo.title}</h2>
                   <p className="mt-1 text-xs leading-relaxed text-darkRose/80">{photo.caption}</p>
                 </div>
                 <div className="mt-3 flex items-center justify-between border-t border-gold/25 pt-2.5">
@@ -150,24 +203,19 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                     className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-[0.14em] text-velvet hover:text-burgundy"
                   >
                     <Maximize2 size={12} />
-                    <span>Expand</span>
+                    <span>Full Screen</span>
                   </button>
-                  {IS_STATIC_PREVIEW ? (
-                    <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-darkRose/75">
-                      <Lock size={11} />
-                      <span>Protected</span>
-                    </span>
-                  ) : (
+                  {!IS_STATIC_PREVIEW && (
                     <a
                       href={getMediaUrl(photo.imageKey, "full", {
                         download: true,
                         filename: `${photo.id}.webp`
                       })}
                       download={`${photo.id}.webp`}
-                      className="inline-flex items-center gap-1 rounded-full border border-gold/55 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-burgundy transition hover:bg-burgundy hover:text-gold"
+                      className="inline-flex items-center gap-1 rounded-full border border-gold/55 px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-burgundy transition hover:bg-burgundy hover:text-gold"
                     >
                       <Download size={12} />
-                      <span>Save</span>
+                      <span>Download</span>
                     </a>
                   )}
                 </div>
@@ -176,17 +224,31 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
           ))}
         </div>
 
-        {/* 2025 Birthday & Earlier Videos */}
+        {/* 2025 Videos */}
         {archiveVideos.length > 0 && (
-          <section className="mt-20 border-t border-gold/30 pt-14">
-            <div className="mb-8 flex items-center gap-3">
-              <Film size={20} className="text-gold" />
-              <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-gold/80">
-                  August & December 2025
-                </p>
-                <h2 className="font-title text-3xl text-ivory">Earlier Memory Videos</h2>
+          <div className="mt-20 border-t border-gold/30 pt-14">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <Film size={20} className="text-gold" />
+                <div>
+                  <p className="text-xs uppercase tracking-[0.3em] text-gold/80">
+                    August &amp; December 2025
+                  </p>
+                  <h2 className="font-title text-3xl text-ivory">2025 Memory Videos</h2>
+                </div>
               </div>
+
+              {!IS_STATIC_PREVIEW && (
+                <button
+                  type="button"
+                  onClick={handleDownloadAllVideos}
+                  disabled={dlState.active}
+                  className="inline-flex items-center gap-2 rounded-full border-2 border-gold bg-gold/15 px-5 py-2 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
+                >
+                  <Download size={14} />
+                  <span>Download All 2025 Videos ({archiveVideos.length})</span>
+                </button>
+              )}
             </div>
 
             {activeVideo && (
@@ -196,9 +258,6 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                     <ProtectedVideoPlayer
                       key={activeVideo.videoKey}
                       video={activeVideo}
-                      onPlay={() => onVideoPlayStateChange?.(true)}
-                      onPause={() => onVideoPlayStateChange?.(false)}
-                      onEnded={() => onVideoPlayStateChange?.(false)}
                       className={
                         activeVideo.orientation === "portrait"
                           ? "max-h-[460px] w-auto max-w-full rounded-lg object-contain"
@@ -211,15 +270,8 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                       {activeVideo.shortLabel}
                     </span>
                     <h3 className="font-title text-2xl text-ivory">{activeVideo.title}</h3>
-                    <p className="font-cinematic text-lg text-blush/90">
-                      {activeVideo.description}
-                    </p>
-                    {IS_STATIC_PREVIEW ? (
-                      <span className="inline-flex items-center gap-2 rounded-full border border-gold/45 bg-burgundy/60 px-4 py-2 text-xs uppercase tracking-[0.16em] text-gold/80">
-                        <Lock size={13} />
-                        <span>Protected Stream (Server Only)</span>
-                      </span>
-                    ) : (
+                    <p className="font-cinematic text-lg text-blush/90">{activeVideo.description}</p>
+                    {!IS_STATIC_PREVIEW && (
                       <a
                         href={getMediaUrl(activeVideo.videoKey, "video-web", {
                           download: true,
@@ -244,10 +296,7 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                   className="flex flex-col overflow-hidden rounded-2xl border border-gold/40 bg-ivory p-2.5 text-burgundy shadow-lg"
                 >
                   <div
-                    onClick={() => {
-                      onVideoPlayStateChange?.(false);
-                      setActiveVideo(v);
-                    }}
+                    onClick={() => setActiveVideo(v)}
                     role="button"
                     tabIndex={0}
                     onKeyDown={(e) => {
@@ -280,12 +329,7 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                       >
                         Play Above
                       </button>
-                      {IS_STATIC_PREVIEW ? (
-                        <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-darkRose/75">
-                          <Lock size={11} />
-                          <span>Protected</span>
-                        </span>
-                      ) : (
+                      {!IS_STATIC_PREVIEW && (
                         <a
                           href={getMediaUrl(v.videoKey, "video-web", {
                             download: true,
@@ -303,56 +347,18 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                 </div>
               ))}
             </div>
-          </section>
-        )}
-
-        {/* Curated Final Photos Collection */}
-        {finalPortraits.length > 0 && (
-          <section className="mt-20 border-t border-gold/30 pt-14">
-            <div className="mb-8 flex items-center gap-3">
-              <Heart size={18} className="fill-rose text-rose" />
-              <div>
-                <p className="text-xs uppercase tracking-[0.3em] text-gold/80">
-                  Final Photos Collection
-                </p>
-                <h2 className="font-title text-3xl text-ivory">
-                  Timeless Curated Portraits of River
-                </h2>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-              {finalPortraits.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => openLightbox(p)}
-                  className="group overflow-hidden rounded-xl border border-gold/45 bg-ivory/95 p-1.5 shadow-lg transition hover:-translate-y-1 hover:border-gold"
-                >
-                  <div className="aspect-[3/4] overflow-hidden rounded-lg bg-[#1d060f]">
-                    <AuthedImage
-                      imageKey={p.imageKey}
-                      alt={p.title}
-                      variant="thumb"
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                    />
-                  </div>
-                  <p className="mt-1.5 truncate px-1 text-center font-cinematic text-xs text-burgundy">
-                    {p.title}
-                  </p>
-                </button>
-              ))}
-            </div>
-          </section>
+          </div>
         )}
       </div>
 
       <PhotoLightbox
-        photos={allViewablePhotos}
+        photos={archivePhotos}
         activeIndex={lightboxIdx}
         onClose={() => setLightboxIdx(null)}
         onChangeIndex={(next) => setLightboxIdx(next)}
       />
-    </motion.div>
+
+      <DownloadQueueBar state={dlState} onCancel={cancelDl} onDismiss={dismissDl} />
+    </section>
   );
 }

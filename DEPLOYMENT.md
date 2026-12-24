@@ -1,36 +1,31 @@
 # Deployment & Privacy Architecture — A World for River
 
-## Why GitHub Pages Alone Cannot Host Authentication or Private Media
-This repository is kept **clean and source-only** (no personal photos, videos, `.env` secrets, or raw media paths are stored in Git).
-
-Because GitHub Pages serves only **static HTML/CSS/JS files**:
-- GitHub Pages **cannot** execute server-side Next.js API routes (`/api/auth`, `/api/session`, `/api/media`).
-- GitHub Pages **cannot** validate passwords with `bcrypt`, issue `HttpOnly` signed JWT cookies, rate-limit brute-force attempts, or enforce authenticated byte-range video streaming.
-- Substituting a frontend-only password check would leak content and violate privacy requirements.
-
-Therefore, **deploy this Next.js application to a Node/Serverless host connected to this GitHub repository** (e.g. **Vercel**, **Render**, **Railway**, or self-hosted via `npm run build && npm start`), while storing private media exclusively in private server-side storage.
-
----
-
 ## 1. Repository Privacy Guarantees
-`.gitignore` strictly excludes:
-- All raw photo & video folders (`new videos/`, `birthday cele videos...`, `new birthday photos...`, `2025 DEC BIRTHDAY...`, `River birthday FINAL PHOTOS/`)
-- Root binary images/videos, `MEDIA_AUDIT_REPORT.md`, `DUPLICATE_REVIEW.csv`, local launcher scripts
+This repository (`rishiithakur/a-world-for-river`) is source-only and excludes:
+- All personal photos and videos (`new videos/`, `birthday cele videos family gifts 2026 dec 25/`, `new birthday photos celebration and gifts/`, `2025 DEC BIRTHDAY AND OTHER MEMORIES OF 2026/`, `River birthday FINAL PHOTOS/`)
 - `/private-media/*` (except `private-media/README.md`)
 - `.env*` secrets and credentials
-
-GitHub Actions (`.github/workflows/ci.yml`) enforces both build integrity and a privacy check rejecting any personal media extensions or `.env` files in the Git tree.
+- Local-only scripts & reports (`scripts/*.py`, `start.bat`, `stop.bat`, `MEDIA_AUDIT_REPORT.md`, `DUPLICATE_REVIEW.csv`)
 
 ---
 
-## 2. Production Hosting Setup (Vercel / Render / Railway / Self-Hosted)
-1. Connect `https://github.com/rishithakur/a-world-for-river` to your Node-capable host.
+## 2. Production Full-Stack Hosting (Vercel / Render / Railway / Self-Hosted)
+To enable real **server-side password authentication**, **HttpOnly session cookies**, **individual & sequential downloads**, and **private photo/video streaming**, deploy this Next.js repository to a Node/Serverless host (such as **Vercel**):
+
+1. Connect `https://github.com/rishiithakur/a-world-for-river` to Vercel.
 2. Configure **server-only environment variables**:
    - `ACCESS_SLUG` — secret entrance URL slug
-   - `ACCESS_PASSWORD_HASH` — generated via `npm run hash-password -- "your-password"`
+   - `ACCESS_PASSWORD_HASH` — bcrypt hash (`npm run hash-password -- "your-password"`)
    - `SESSION_SECRET` — random 32+ character string for HS256 JWT cookies
-   - `STORAGE_PROVIDER=remote` (or `local` if running on your own VPS/PC with `private-media/`)
-   - `PRIVATE_STORAGE_BASE_URL` & `PRIVATE_STORAGE_TOKEN` — private server-only endpoint for `optimized/`, `video-posters/`, and `video-web/` (e.g., private Cloudflare R2 worker or authenticated Google Drive proxy — **never** publicly listed URLs)
+3. Choose your **private storage adapter (`STORAGE_PROVIDER`)**:
+   - `STORAGE_PROVIDER=gdrive` (recommended for cloud):
+     - Change Google Drive folder sharing from "Anyone with the link" to **Restricted**, sharing Viewer access ONLY with your Google Cloud Service Account email.
+     - Set `GDRIVE_SERVICE_ACCOUNT_JSON` (full service account JSON) and `GDRIVE_ROOT_FOLDER_ID` in server environment variables.
+     - `/api/media` streams photographs and HTTP byte-range video directly through Google Drive API v3 (`alt=media`) **only after** verifying the signed `HttpOnly` session cookie.
+   - `STORAGE_PROVIDER=remote`: proxies a private authenticated bucket/worker via `PRIVATE_STORAGE_BASE_URL` and `PRIVATE_STORAGE_TOKEN`.
+   - `STORAGE_PROVIDER=local`: streams optimized media directly from local gitignored `/private-media`.
 
-## 3. Keeping Google Drive Media Private
-If backing media with Google Drive, do **not** use public "Anyone with the link" URLs. Connect via an authenticated server-side proxy or OAuth/Service Account endpoint referenced solely by `PRIVATE_STORAGE_BASE_URL` and `PRIVATE_STORAGE_TOKEN` on the backend (`/api/media`), so every browser request still requires a valid `HttpOnly` `river_session` cookie.
+---
+
+## 3. GitHub Pages Static Frontend Limitation
+GitHub Pages hosts static HTML/CSS/JS only and cannot run Next.js API routes (`/api/auth`, `/api/session`, `/api/media`), validate bcrypt passwords, or stream private media. For the complete password-protected experience with private photos, videos, and downloads, use a full-stack host configured as described above.

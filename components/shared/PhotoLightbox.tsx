@@ -2,8 +2,9 @@
 
 import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Download, X } from "lucide-react";
 import type { RiverPhoto } from "@/types/photo";
+import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 import { AuthedImage } from "@/components/shared/AuthedImage";
 
 interface PhotoLightboxProps {
@@ -112,6 +113,20 @@ export function PhotoLightbox({ photos, activeIndex, onClose, onChangeIndex }: P
                 {activeIndex + 1} / {photos.length}
                 {activePhoto.year ? ` · ${activePhoto.year}` : ""}
               </p>
+              {!IS_STATIC_PREVIEW && (
+                <a
+                  href={getMediaUrl(activePhoto.imageKey, "full", {
+                    download: true,
+                    filename: `${activePhoto.id}.webp`
+                  })}
+                  download={`${activePhoto.id}.webp`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="mt-3 inline-flex items-center gap-2 rounded-full border border-gold/65 bg-burgundy/90 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy"
+                >
+                  <Download size={13} />
+                  <span>Download Photograph</span>
+                </a>
+              )}
             </div>
           </motion.div>
         </motion.div>
