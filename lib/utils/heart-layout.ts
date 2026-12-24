@@ -54,15 +54,15 @@ function sampleEvenHeartRing(
       else hi = mid;
     }
     const s = samples[lo];
-    const x = 50 + s.x * 2.55 * ringScale;
-    const y = centerY - s.y * 2.55 * ringScale;
+    const x = 50 + s.x * 2.72 * ringScale;
+    const y = centerY - s.y * 2.68 * ringScale;
     const seed = seedBase + i;
 
     points.push({
       x: clamp(x, 7, 93),
-      y: clamp(y, 8, 92),
-      rotation: (pseudoRandom(seed) - 0.5) * 6,
-      scale: 0.96 + pseudoRandom(seed + 137) * 0.08
+      y: clamp(y, 7, 93),
+      rotation: (pseudoRandom(seed) - 0.5) * 5,
+      scale: 0.98 + pseudoRandom(seed + 137) * 0.04
     });
   }
 
@@ -78,7 +78,7 @@ export function generateHeartLayout(count: number): HeartPoint[] {
   if (count <= 0) return [];
 
   if (count <= 20) {
-    return sampleEvenHeartRing(count, 1.0, 0, 1, 48);
+    return sampleEvenHeartRing(count, 1.0, 0, 1, 50);
   }
 
   if (count <= 32) {
@@ -98,12 +98,12 @@ export function generateHeartLayout(count: number): HeartPoint[] {
   return [...outer, ...mid, ...inner];
 }
 
-/** Adaptive tile percentage ensuring positive clearance between every adjacent frame. */
+/** Adaptive tile percentage ensuring zero overlap between every adjacent frame. */
 export function getHeartTileSizePercent(count: number): number {
-  if (count <= 10) return 15.2;
-  if (count <= 20) return 11.2;
-  if (count <= 28) return 10.2;
-  return 9.2;
+  if (count <= 10) return 14.0;
+  if (count <= 20) return 9.5;
+  if (count <= 28) return 8.8;
+  return 8.0;
 }
 
 function clamp(value: number, min: number, max: number): number {
