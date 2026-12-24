@@ -2,13 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Lock,
-  Menu,
-  X
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Lock, Menu, X } from "lucide-react";
 import { SecretDoor } from "@/components/entrance/SecretDoor";
 import { UniverseReveal } from "@/components/birthday/UniverseReveal";
 import { TheBeginning } from "@/components/birthday/TheBeginning";
@@ -24,62 +18,68 @@ import { EarlierMemoriesPage } from "@/components/memories-archive/EarlierMemori
 import { ChristmasFamilySection } from "@/components/christmas/ChristmasFamilySection";
 import { BirthdayWishesPage } from "@/components/wishes/BirthdayWishesPage";
 import { CuratedPortraitsPage } from "@/components/curated/CuratedPortraitsPage";
+import { ThousandNamesPage } from "@/components/names/ThousandNamesPage";
+import { DreamsOfFuturePage } from "@/components/dreams/DreamsOfFuturePage";
 import { IS_STATIC_PREVIEW } from "@/lib/media-url";
 
 export type Stage =
   | "checking"
   | "locked"
   | "home"
-  | "wishes"
-  | "photos-2026"
-  | "video-messages"
-  | "celebration-videos"
-  | "christmas-family"
   | "beginning"
   | "heart-memories"
   | "timeline"
+  | "interests"
+  | "thousand-names"
+  | "wishes"
+  | "photos-2026"
   | "curated-portraits"
+  | "video-messages"
+  | "celebration-videos"
   | "memories-2025"
   | "memories-early-2026"
-  | "interests"
+  | "christmas-family"
   | "letter"
+  | "dreams"
   | "heartbeat"
   | "finale";
 
 interface PageDef {
   id: Exclude<Stage, "checking" | "locked">;
   label: string;
-  group: "Celebration" | "Videos & Wishes" | "Memories" | "From My Heart";
+  group: "Your Special Day" | "Heart & Memories" | "Videos & Letters" | "Forever";
 }
 
 const PAGES: PageDef[] = [
-  { id: "home", label: "Birthday Home", group: "Celebration" },
-  { id: "wishes", label: "Birthday Wishes", group: "Celebration" },
-  { id: "photos-2026", label: "Birthday 2026 Photos", group: "Celebration" },
-  { id: "christmas-family", label: "Christmas & Family", group: "Celebration" },
-  { id: "video-messages", label: "Special Video Messages", group: "Videos & Wishes" },
-  { id: "celebration-videos", label: "Celebration & Gift Videos", group: "Videos & Wishes" },
-  { id: "beginning", label: "25 Dec Story", group: "Memories" },
-  { id: "heart-memories", label: "Inside My Heart", group: "Memories" },
-  { id: "timeline", label: "Growing Up Gallery", group: "Memories" },
-  { id: "curated-portraits", label: "Curated Portraits & Gifts", group: "Memories" },
-  { id: "memories-2025", label: "2025 Memories", group: "Memories" },
-  { id: "memories-early-2026", label: "Earlier 2026 Moments", group: "Memories" },
-  { id: "interests", label: "Our Little Universe", group: "From My Heart" },
-  { id: "letter", label: "A Letter From My Heart", group: "From My Heart" },
-  { id: "heartbeat", label: "Our Portraits Mosaic", group: "From My Heart" },
-  { id: "finale", label: "Final Birthday Wish", group: "From My Heart" }
+  { id: "home", label: "Welcome to Your Little World", group: "Your Special Day" },
+  { id: "beginning", label: "25 December · How It Began", group: "Your Special Day" },
+  { id: "heart-memories", label: "The Heart of My Memories", group: "Your Special Day" },
+  { id: "timeline", label: "A Birthday Written in Memories", group: "Your Special Day" },
+  { id: "interests", label: "Everything I Love About You", group: "Your Special Day" },
+  { id: "thousand-names", label: "A Thousand Names, One Love", group: "Heart & Memories" },
+  { id: "wishes", label: "Happy Birthday, My Love", group: "Heart & Memories" },
+  { id: "photos-2026", label: "A Collection of Photographs", group: "Heart & Memories" },
+  { id: "curated-portraits", label: "Little Gifts and Surprises", group: "Heart & Memories" },
+  { id: "memories-2025", label: "Our 2025 Memories", group: "Heart & Memories" },
+  { id: "memories-early-2026", label: "Our 2026 Memories", group: "Heart & Memories" },
+  { id: "video-messages", label: "Messages I Recorded for You", group: "Videos & Letters" },
+  { id: "celebration-videos", label: "Our Special Videos", group: "Videos & Letters" },
+  { id: "christmas-family", label: "Christmas & Family Love", group: "Videos & Letters" },
+  { id: "letter", label: "Letters From My Heart", group: "Videos & Letters" },
+  { id: "dreams", label: "Dreams of Our Future", group: "Forever" },
+  { id: "heartbeat", label: "Before the Final Surprise", group: "Forever" },
+  { id: "finale", label: "One Last Message", group: "Forever" }
 ];
 
 const QUICK_NAV_IDS: PageDef["id"][] = [
   "home",
+  "heart-memories",
+  "thousand-names",
   "photos-2026",
   "video-messages",
-  "celebration-videos",
-  "christmas-family",
   "memories-2025",
-  "curated-portraits",
-  "letter"
+  "letter",
+  "dreams"
 ];
 
 function resolveInitialHashStage(): Stage | null {
@@ -164,7 +164,7 @@ export function Experience() {
 
   return (
     <main className="relative min-h-screen bg-burgundy text-ivory">
-      {/* Clean Responsive Top Header */}
+      {/* Enchanted Burgundy & Gold Header */}
       {isUnlocked && (
         <header className="fixed inset-x-0 top-0 z-40 border-b border-gold/25 bg-burgundy/88 backdrop-blur-md">
           {pageIdx >= 0 && (
@@ -182,11 +182,10 @@ export function Experience() {
               onClick={() => navigateTo("home")}
               className="shrink-0 font-script text-2xl text-gold transition hover:text-ivory sm:text-3xl"
             >
-              River&apos;s World
+              For River
             </button>
 
-            {/* Quick desktop navigation pills */}
-            <nav aria-label="Primary pages" className="hidden items-center gap-1.5 lg:flex">
+            <nav aria-label="Primary chapters" className="hidden items-center gap-1.5 xl:flex">
               {QUICK_NAV_IDS.map((pid) => {
                 const def = PAGES.find((p) => p.id === pid);
                 if (!def) return null;
@@ -196,7 +195,7 @@ export function Experience() {
                     key={pid}
                     type="button"
                     onClick={() => navigateTo(pid)}
-                    className={`rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.14em] transition ${
+                    className={`rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.12em] transition ${
                       active
                         ? "border-gold bg-gold font-medium text-burgundy"
                         : "border-gold/30 bg-darkRose/40 text-ivory/90 hover:border-gold"
@@ -213,18 +212,18 @@ export function Experience() {
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
                 aria-expanded={mobileMenuOpen}
-                aria-label="Open all pages menu"
+                aria-label="Open all chapters"
                 className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-darkRose/70 px-3.5 py-1.5 text-xs uppercase tracking-[0.16em] text-gold transition hover:bg-gold hover:text-burgundy"
               >
                 {mobileMenuOpen ? <X size={14} /> : <Menu size={14} />}
-                <span>Pages ({PAGES.length})</span>
+                <span>Chapters ({PAGES.length})</span>
               </button>
 
               {!IS_STATIC_PREVIEW && (
                 <button
                   type="button"
                   onClick={handleLogout}
-                  title="Sign out and lock"
+                  title="Sign out"
                   className="inline-flex items-center gap-1 rounded-full border border-rose/40 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-blush/90 transition hover:border-gold hover:text-gold"
                 >
                   <Lock size={12} />
@@ -234,38 +233,37 @@ export function Experience() {
             </div>
           </div>
 
-          {/* All-Pages Drawer (Mobile + Desktop full directory) */}
           {mobileMenuOpen && (
-            <div className="max-h-[80vh] overflow-y-auto border-t border-gold/25 bg-[#2d0a17]/98 px-4 py-5 shadow-2xl backdrop-blur-xl sm:px-8">
+            <div className="max-h-[82vh] overflow-y-auto border-t border-gold/25 bg-[#2d0a17]/98 px-4 py-5 shadow-2xl backdrop-blur-xl sm:px-8">
               <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {(["Celebration", "Videos & Wishes", "Memories", "From My Heart"] as const).map(
-                  (grp) => (
-                    <div key={grp} className="space-y-2">
-                      <p className="border-b border-gold/25 pb-1.5 text-[11px] uppercase tracking-[0.24em] text-gold">
-                        {grp}
-                      </p>
-                      <div className="flex flex-col gap-1.5">
-                        {PAGES.filter((p) => p.group === grp).map((p) => {
-                          const active = stage === p.id;
-                          return (
-                            <button
-                              key={p.id}
-                              type="button"
-                              onClick={() => navigateTo(p.id)}
-                              className={`rounded-xl border px-3 py-2 text-left text-xs uppercase tracking-[0.14em] transition ${
-                                active
-                                  ? "border-gold bg-gold font-semibold text-burgundy"
-                                  : "border-gold/20 bg-darkRose/30 text-ivory/90 hover:border-gold/55 hover:bg-darkRose/60"
-                              }`}
-                            >
-                              {p.label}
-                            </button>
-                          );
-                        })}
-                      </div>
+                {(
+                  ["Your Special Day", "Heart & Memories", "Videos & Letters", "Forever"] as const
+                ).map((grp) => (
+                  <div key={grp} className="space-y-2">
+                    <p className="border-b border-gold/25 pb-1.5 text-[11px] uppercase tracking-[0.24em] text-gold">
+                      {grp}
+                    </p>
+                    <div className="flex flex-col gap-1.5">
+                      {PAGES.filter((p) => p.group === grp).map((p) => {
+                        const active = stage === p.id;
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            onClick={() => navigateTo(p.id)}
+                            className={`rounded-xl border px-3 py-2 text-left text-xs tracking-[0.06em] transition ${
+                              active
+                                ? "border-gold bg-gold font-semibold text-burgundy"
+                                : "border-gold/20 bg-darkRose/30 text-ivory/90 hover:border-gold/55 hover:bg-darkRose/60"
+                            }`}
+                          >
+                            {p.label}
+                          </button>
+                        );
+                      })}
                     </div>
-                  )
-                )}
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -282,22 +280,8 @@ export function Experience() {
         {stage === "locked" && <SecretDoor key="locked" onUnlocked={handleUnlock} />}
 
         {stage === "home" && (
-          <UniverseReveal key="home" onContinue={() => navigateTo("wishes")} />
+          <UniverseReveal key="home" onContinue={() => navigateTo("beginning")} />
         )}
-
-        {stage === "wishes" && <BirthdayWishesPage key="wishes" />}
-
-        {stage === "photos-2026" && <HappyBirthday2026 key="photos-2026" />}
-
-        {stage === "video-messages" && (
-          <BirthdayVideosPage key="video-messages" mode="personal" />
-        )}
-
-        {stage === "celebration-videos" && (
-          <BirthdayVideosPage key="celebration-videos" mode="celebration" />
-        )}
-
-        {stage === "christmas-family" && <ChristmasFamilySection key="christmas-family" />}
 
         {stage === "beginning" && (
           <TheBeginning key="beginning" onContinue={() => navigateTo("heart-memories")} />
@@ -308,8 +292,18 @@ export function Experience() {
         )}
 
         {stage === "timeline" && (
-          <JourneyTimeline key="timeline" onContinue={() => navigateTo("curated-portraits")} />
+          <JourneyTimeline key="timeline" onContinue={() => navigateTo("interests")} />
         )}
+
+        {stage === "interests" && (
+          <InterestGrid key="interests" onContinue={() => navigateTo("thousand-names")} />
+        )}
+
+        {stage === "thousand-names" && <ThousandNamesPage key="thousand-names" />}
+
+        {stage === "wishes" && <BirthdayWishesPage key="wishes" />}
+
+        {stage === "photos-2026" && <HappyBirthday2026 key="photos-2026" />}
 
         {stage === "curated-portraits" && <CuratedPortraitsPage key="curated-portraits" />}
 
@@ -321,13 +315,21 @@ export function Experience() {
           <EarlierMemoriesPage key="memories-early-2026" era="early-2026" />
         )}
 
-        {stage === "interests" && (
-          <InterestGrid key="interests" onContinue={() => navigateTo("letter")} />
+        {stage === "video-messages" && (
+          <BirthdayVideosPage key="video-messages" mode="personal" />
         )}
 
-        {stage === "letter" && (
-          <LoveLetter key="letter" onContinue={() => navigateTo("heartbeat")} />
+        {stage === "celebration-videos" && (
+          <BirthdayVideosPage key="celebration-videos" mode="celebration" />
         )}
+
+        {stage === "christmas-family" && <ChristmasFamilySection key="christmas-family" />}
+
+        {stage === "letter" && (
+          <LoveLetter key="letter" onContinue={() => navigateTo("dreams")} />
+        )}
+
+        {stage === "dreams" && <DreamsOfFuturePage key="dreams" />}
 
         {stage === "heartbeat" && (
           <HeartbeatReveal key="heartbeat" onContinue={() => navigateTo("finale")} />
@@ -336,7 +338,7 @@ export function Experience() {
         {stage === "finale" && <Finale key="finale" />}
       </AnimatePresence>
 
-      {/* Consistent Page-to-Page Previous / Next Footer */}
+      {/* Page-to-Page Previous / Next Footer */}
       {isUnlocked && currentPage && (
         <footer className="border-t border-gold/25 bg-[#290714] px-4 py-8 text-ivory sm:px-8">
           <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-4 sm:flex-row">
@@ -345,18 +347,18 @@ export function Experience() {
                 <button
                   type="button"
                   onClick={() => navigateTo(prevPage.id)}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-gold/50 bg-darkRose/45 px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-blush transition hover:border-gold hover:text-gold sm:w-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-gold/50 bg-darkRose/45 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-blush transition hover:border-gold hover:text-gold sm:w-auto"
                 >
                   <ChevronLeft size={15} />
-                  <span>Prev: {prevPage.label}</span>
+                  <span>{prevPage.label}</span>
                 </button>
               ) : (
                 <span className="hidden sm:inline-block" />
               )}
             </div>
 
-            <p className="text-center text-[11px] uppercase tracking-[0.26em] text-gold/80">
-              Page {pageIdx + 1} of {PAGES.length} · {currentPage.label}
+            <p className="text-center text-[11px] uppercase tracking-[0.24em] text-gold/80">
+              {pageIdx + 1} / {PAGES.length} · {currentPage.label}
             </p>
 
             <div className="w-full sm:w-auto">
@@ -364,18 +366,18 @@ export function Experience() {
                 <button
                   type="button"
                   onClick={() => navigateTo(nextPage.id)}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-gold bg-gold/15 px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy sm:w-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-gold bg-gold/15 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-gold transition hover:bg-gold hover:text-burgundy sm:w-auto"
                 >
-                  <span>Next: {nextPage.label}</span>
+                  <span>{nextPage.label}</span>
                   <ChevronRight size={15} />
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => navigateTo("home")}
-                  className="flex w-full items-center justify-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-5 py-2.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy sm:w-auto"
+                  className="flex w-full items-center justify-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-gold transition hover:bg-gold hover:text-burgundy sm:w-auto"
                 >
-                  <span>Back to Birthday Home</span>
+                  <span>Back to Beginning</span>
                 </button>
               )}
             </div>

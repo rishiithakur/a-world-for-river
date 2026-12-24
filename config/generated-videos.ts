@@ -133,10 +133,10 @@ export const generatedRiverVideos: RiverVideo[] = [
   {
     "id": "vid-cele-night",
     "videoKey": "vid-cele-night",
-    "title": "December 25 Birthday Night Celebration",
+    "title": "A Day Made Just for You \u2014 25 December",
     "section": "Celebration & Special Memories",
-    "shortLabel": "Birthday Night",
-    "description": "Every detail of tonight's celebration \u2014 cake, candles, banner, collage wall, and your 3D sculpted tribute.",
+    "shortLabel": "25 December",
+    "description": "Every detail prepared for your birthday \u2014 the 'Happy Birthday River My Love' heart cake, glowing candles, portrait wall, and your 3D sculpted tribute.",
     "order": 9,
     "durationSeconds": 39.0,
     "width": 3840,

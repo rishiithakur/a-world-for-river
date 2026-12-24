@@ -56,7 +56,7 @@ export function TheBeginning({ onContinue }: { onContinue: () => void }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.9 }}
-      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-6 py-20 text-center"
+      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-6 pb-20 pt-28 text-center"
     >
       <FloralEnvironment variant="magnolia-drift" />
 

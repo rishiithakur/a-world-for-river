@@ -95,13 +95,14 @@ export function HappyBirthday2026() {
       <div className="relative z-10 mx-auto max-w-6xl">
         <div className="text-center">
           <p className="text-xs uppercase tracking-[0.38em] text-gold/85">
-            {happyBirthday2026Content.eyebrow}
+            25 December 2026 · A Day Made Just for You
           </p>
-          <h1 className="text-shadow-gold mt-3 font-title text-4xl tracking-wide text-ivory sm:text-5xl">
-            {happyBirthday2026Content.heading}
+          <h1 className="text-shadow-gold mt-3 font-title tracking-wide text-4xl text-ivory sm:text-5xl">
+            A Collection of Photographs
           </h1>
           <p className="mx-auto mt-3 max-w-2xl font-cinematic text-lg italic text-blush/90 sm:text-xl">
-            {happyBirthday2026Content.subheading}
+            Happy Birthday, My Beautiful River — the cake, gifts, handwritten wishes, and cherished
+            moments from your special day.
           </p>
         </div>
 
@@ -259,10 +260,10 @@ export function HappyBirthday2026() {
             <div>
               <div className="flex items-center gap-2 text-xs uppercase tracking-[0.28em] text-gold/80">
                 <Images size={14} />
-                <span>Complete 2026 Album ({filteredGalleryPhotos.length} Photos)</span>
+                <span>Complete Birthday Album ({filteredGalleryPhotos.length} Photos)</span>
               </div>
               <h2 className="mt-1 font-title text-3xl text-ivory">
-                Every Celebration Photograph
+                Every Birthday Photograph
               </h2>
             </div>
 

@@ -93,7 +93,7 @@ export function JourneyTimeline({ onContinue }: { onContinue: () => void }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.9 }}
-      className="garden-vignette relative min-h-screen overflow-hidden bg-burgundy px-4 py-16 sm:px-6 md:px-10 md:py-20"
+      className="garden-vignette relative min-h-screen overflow-hidden bg-burgundy px-4 pb-16 pt-24 sm:px-6 md:px-10 md:pb-20 md:pt-28"
     >
       <FloralEnvironment variant="magnolia-drift" />
 

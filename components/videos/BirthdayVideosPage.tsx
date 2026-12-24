@@ -13,6 +13,7 @@ import {
   Play
 } from "lucide-react";
 import { getBirthdayCollectionVideos, getVideoSections } from "@/config/videos";
+import { recoveredWrittenMessages } from "@/config/personal-messages";
 import type { RiverVideo, VideoSection } from "@/types/video";
 import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
@@ -50,7 +51,7 @@ function formatDuration(seconds: number): string {
 /**
  * Organized Video Experience separated cleanly by page purpose:
  * - "personal": Personal video letters from Rishii + Printed Letter reading
- * - "celebration": 2026 Birthday Night, Cake Song, All Gifts, & Family wishes
+ * - "celebration": 25 December Celebration, Cake Song, All Gifts, & Family wishes
  * Includes fullscreen-capable theater player, custom thumbnails, individual downloads,
  * and sequential "Download All Videos" queue (zero ZIP archives).
  */
@@ -72,6 +73,9 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
     [videos, selectedVideoId]
   );
   const activeVideo: RiverVideo | undefined = videos[selectedIdx] ?? videos[0];
+  const activeWritten = activeVideo
+    ? recoveredWrittenMessages.find((m) => m.videoKey === activeVideo.videoKey)
+    : undefined;
 
   const displayedSections = useMemo(() => {
     if (activeSection === "All") return sections;
@@ -126,16 +130,16 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
   const pageMeta =
     mode === "personal"
       ? {
-          eyebrow: "Recorded Straight From the Heart",
-          heading: "Special Video Messages",
+          eyebrow: "Personal Video Letters & Promises",
+          heading: "Messages I Recorded for You",
           subheading:
-            "Every video letter recorded for you — my wishes, what I love about you, my honest feelings, and my dreams of forever."
+            "Each message recorded straight from my heart — good morning birthday wishes, what I love about you, my honest feelings, and our future."
         }
       : {
-          eyebrow: "25 December 2026 · Celebration, Song & Gifts",
-          heading: "Birthday Celebration & Gift Videos",
+          eyebrow: "25 December 2026 · Your Special Day",
+          heading: "Our Special Videos",
           subheading:
-            "The birthday candlelit song, evening celebration setup, family wishes, and every gift prepared for you."
+            "Your candlelit birthday song, our family's warm wishes, and every gift prepared for your day."
         };
 
   return (
@@ -192,6 +196,15 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
                   <p className="mt-3 font-cinematic text-lg leading-relaxed text-burgundy/90">
                     {activeVideo.description}
                   </p>
+                  {activeWritten && (
+                    <div className="mt-4 space-y-2 border-t border-gold/30 pt-3">
+                      {activeWritten.paragraphs.map((para, i) => (
+                        <p key={i} className="font-cinematic text-base leading-relaxed text-burgundy/85">
+                          {para}
+                        </p>
+                      ))}
+                    </div>
+                  )}
                   <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gold/30 pt-3 text-xs text-darkRose/80">
                     <span className="inline-flex items-center gap-1">
                       <Clock size={13} />

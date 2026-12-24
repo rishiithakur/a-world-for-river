@@ -97,16 +97,16 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
   const header =
     era === "2025"
       ? {
-          eyebrow: "August & December 2025",
+          eyebrow: "2025 — The Memories That Started It All",
           heading: "Our 2025 Memories",
           subheading:
-            "Last year's December 25th birthday celebration, custom 'River' & 'Irmak' necklaces, handwritten notes, and 2025 video memories."
+            "Original 2025 photographs and videos — last December's birthday celebration, custom 'River' & 'Irmak' necklaces, and handwritten notes."
         }
       : {
-          eyebrow: "February & May 2026",
-          heading: "Earlier 2026 Moments & Surprises",
+          eyebrow: "2026 — More Moments, More Memories",
+          heading: "Our 2026 Memories",
           subheading:
-            "Valentine red roses, penguin keepsakes, handwritten drawings, and everyday smiles saved earlier this year."
+            "Roses, penguin keepsakes, handwritten drawings, and birthday preparation memories from throughout the year."
         };
 
   return (

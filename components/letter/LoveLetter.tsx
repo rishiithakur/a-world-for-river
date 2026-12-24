@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { letterContent } from "@/config/content";
+import { printedBirthdayLetter } from "@/config/personal-messages";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
 
 /**
@@ -19,7 +20,7 @@ export function LoveLetter({ onContinue }: { onContinue: () => void }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.9 }}
-      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-5 py-20"
+      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-5 pb-20 pt-24 md:pt-28"
     >
       <FloralEnvironment variant="golden-aura" />
 
@@ -130,9 +131,41 @@ export function LoveLetter({ onContinue }: { onContinue: () => void }) {
             onClick={onContinue}
             className="mt-12 rounded-full border border-gold/70 bg-gold/15 px-10 py-3 font-title text-xs uppercase tracking-[0.3em] text-gold transition hover:bg-gold hover:text-burgundy"
           >
-            Feel the Heartbeat
+            Continue
           </motion.button>
         )}
+
+        {/* Printed & Framed Birthday Letter preserved verbatim */}
+        <motion.article
+          initial={{ opacity: 0, y: 20 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.15 }}
+          transition={{ duration: 0.85 }}
+          className="ivory-paper relative mt-14 w-full max-w-3xl rounded-2xl border-2 border-gold/55 px-7 py-10 text-left text-burgundy shadow-2xl shadow-black/70 sm:px-14 sm:py-12"
+        >
+          <p className="text-xs uppercase tracking-[0.28em] text-velvet">
+            {printedBirthdayLetter.eyebrow}
+          </p>
+          <h3 className="mt-2 font-title text-2xl text-burgundy sm:text-3xl">
+            {printedBirthdayLetter.title}
+          </h3>
+          <p className="mt-5 font-script text-3xl text-darkRose">
+            {printedBirthdayLetter.salutation}
+          </p>
+          <div className="mt-5 space-y-4">
+            {printedBirthdayLetter.paragraphs.map((p, idx) => (
+              <p key={idx} className="font-cinematic text-xl leading-relaxed text-burgundy">
+                {p}
+              </p>
+            ))}
+          </div>
+          <p className="mt-6 font-title text-xl font-semibold italic text-darkRose">
+            {printedBirthdayLetter.turkishSignoff}
+          </p>
+          <p className="mt-4 whitespace-pre-line font-script text-3xl text-velvet">
+            {printedBirthdayLetter.signature}
+          </p>
+        </motion.article>
       </div>
     </motion.section>
   );

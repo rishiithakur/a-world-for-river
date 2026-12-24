@@ -99,17 +99,26 @@ export function AuthedImage({
   }, [imageKey, variant, progressive, inView]);
 
   if (IS_STATIC_PREVIEW) {
+    const compact = variant === "thumb";
     return (
       <div
         ref={containerRef}
         aria-label={alt}
-        className={`flex flex-col items-center justify-center gap-2 rounded-lg border border-gold/30 bg-gradient-to-br from-[#3b0e20] via-[#591831] to-[#270815] p-4 text-center text-blush/90 ${className ?? ""}`}
+        className={`flex flex-col items-center justify-center gap-1.5 rounded-lg border border-gold/35 bg-gradient-to-br from-[#3b0e20] via-[#591831] to-[#270815] text-center text-blush/90 ${
+          compact ? "p-1.5" : "p-4 gap-2"
+        } ${className ?? ""}`}
         style={style}
       >
-        <div className="flex h-9 w-9 items-center justify-center rounded-full border border-gold/45 bg-burgundy/80 text-gold">
-          <Heart size={14} className="fill-rose/65 text-gold" />
+        <div
+          className={`flex items-center justify-center rounded-full border border-gold/50 bg-burgundy/80 text-gold ${
+            compact ? "h-7 w-7" : "h-9 w-9"
+          }`}
+        >
+          <Heart size={compact ? 12 : 14} className="fill-rose/70 text-gold" />
         </div>
-        <p className="line-clamp-2 font-cinematic text-sm italic text-ivory/90">{alt}</p>
+        {!compact && (
+          <p className="line-clamp-2 font-cinematic text-sm italic text-ivory/90">{alt}</p>
+        )}
       </div>
     );
   }

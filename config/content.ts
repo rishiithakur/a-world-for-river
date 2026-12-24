@@ -27,9 +27,9 @@ export const entranceContent = {
 };
 
 export const universeRevealContent = {
-  eyebrow: "A SURPRISE MADE FOR YOU · 25 DECEMBER",
-  unboxTitle: "Tap to Open Your Birthday Surprise",
-  unboxSubtitle: "Warning: May cause unexpected smiling, confetti, and zero-calorie cake.",
+  eyebrow: "25 DECEMBER 2026 · A DAY MADE JUST FOR YOU",
+  unboxTitle: "Happy Birthday, My Beautiful River",
+  unboxSubtitle: "",
   heading: "HAPPY BIRTHDAY, RIVER!",
   paragraphs: [
     "To the prettiest woman in the world, the most beautiful, attractive, amazing, pure-hearted and hardworking soul.",

@@ -44,7 +44,7 @@ export function HeartbeatReveal({ onContinue }: { onContinue: () => void }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 1 }}
-      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-5 py-20 text-center"
+      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-5 pb-20 pt-24 text-center md:pt-28"
     >
       <FloralEnvironment variant="petal-shower" />
 

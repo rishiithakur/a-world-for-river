@@ -26,7 +26,7 @@ export function Finale() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 1.1 }}
-      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-5 py-24 text-center"
+      className="garden-vignette relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-burgundy px-5 pb-24 pt-28 text-center"
     >
       <FloralEnvironment variant="blooming-finale" />
 
