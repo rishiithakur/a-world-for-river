@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { ArrowLeft, ChevronLeft, ChevronRight, Lock, Menu, X } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, FolderOpen, Lock, Menu, X } from "lucide-react";
 import { SecretDoor } from "@/components/entrance/SecretDoor";
 import { UniverseReveal } from "@/components/birthday/UniverseReveal";
 import { BeforeYouBeginPage } from "@/components/birthday/BeforeYouBeginPage";
@@ -25,6 +25,7 @@ import {
   DriveSessionProvider,
   useDriveSession
 } from "@/components/drive/DriveSessionProvider";
+import { MediaConnectBar } from "@/components/shared/MediaConnectBar";
 import { IS_STATIC_PREVIEW } from "@/lib/media-url";
 
 export type Stage =
@@ -310,23 +311,43 @@ function ExperienceInner() {
                   <Lock size={12} />
                   <span className="hidden sm:inline">Lock</span>
                 </button>
-              ) : drive?.hasOAuthConfig ? (
-                <button
-                  type="button"
-                  onClick={() => (drive.connected ? drive.disconnectDrive() : drive.connectDrive())}
-                  disabled={drive.connecting}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
-                >
-                  <Lock size={12} />
-                  <span>
-                    {drive.connecting
-                      ? "Connecting..."
-                      : drive.connected
-                        ? "Disconnect Drive"
-                        : "Sign In for Photos"}
-                  </span>
-                </button>
-              ) : null}
+              ) : (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      drive?.localConnected ? drive.disconnectLocalFolder() : drive?.connectLocalFolder()
+                    }
+                    disabled={drive?.connecting}
+                    title="Attach or detach local A WORLD FOR RIVER backup folder"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.12em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
+                  >
+                    <FolderOpen size={12} />
+                    <span className="hidden sm:inline">
+                      {drive?.localConnected ? "Local Ready" : "Load Photos"}
+                    </span>
+                  </button>
+                  {drive?.hasOAuthConfig && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        drive.driveConnected ? drive.disconnectDrive() : drive.connectDrive()
+                      }
+                      disabled={drive.connecting}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.12em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
+                    >
+                      <Lock size={12} />
+                      <span className="hidden md:inline">
+                        {drive.connecting
+                          ? "Connecting..."
+                          : drive.driveConnected
+                            ? "Drive Connected"
+                            : "Drive"}
+                      </span>
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -366,6 +387,8 @@ function ExperienceInner() {
           )}
         </header>
       )}
+
+      <MediaConnectBar />
 
       <AnimatePresence mode="wait">
         {stage === "checking" && (

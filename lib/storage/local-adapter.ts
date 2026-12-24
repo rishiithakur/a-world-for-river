@@ -37,25 +37,35 @@ interface ManifestVideoItem {
   downloadFilename?: string;
 }
 
+interface ReconciledManifestFile {
+  photos?: Record<string, { organizedRelPath?: string; sourceRelPath?: string }>;
+  videos?: Record<string, { organizedRelPath?: string; sourceRelPath?: string }>;
+}
+
 const SAFE_KEY_RE = /^[a-zA-Z0-9_-]+$/;
 
 /**
  * Local private-media storage adapter with zero-copy file path resolution for streaming.
- * Files live outside /public inside private-media/ and source folders, delivered ONLY
- * through the session-authenticated /api/media route.
+ * Resolves from `private-media/` first and falls back seamlessly to sibling `A WORLD FOR RIVER/`
+ * (`09-Web-Optimized-Cache` and `01..07` organized folders) plus raw local project sources.
+ * Delivered ONLY through the session-authenticated `/api/media` route.
  */
 export class LocalMediaStorageAdapter implements MediaStorageAdapter {
   private readonly projectRoot: string;
   private readonly privateRoot: string;
+  private readonly driveBackupRoot: string;
+  private readonly driveCacheRoot: string;
 
   constructor(privateDir = path.join(process.cwd(), "private-media")) {
     this.privateRoot = path.resolve(privateDir);
     this.projectRoot = path.resolve(this.privateRoot, "..");
+    this.driveBackupRoot = path.resolve(this.projectRoot, "..", "A WORLD FOR RIVER");
+    this.driveCacheRoot = path.join(this.driveBackupRoot, "09-Web-Optimized-Cache");
   }
 
-  private async loadJsonSafe<T>(relPath: string): Promise<T | null> {
+  private async loadJsonSafe<T>(absPath: string): Promise<T | null> {
     try {
-      const raw = await readFile(path.join(this.privateRoot, relPath), "utf8");
+      const raw = await readFile(absPath, "utf8");
       return JSON.parse(raw) as T;
     } catch {
       return null;
@@ -80,27 +90,51 @@ export class LocalMediaStorageAdapter implements MediaStorageAdapter {
       return { candidates: [] };
     }
 
+    const reconciled =
+      (await this.loadJsonSafe<ReconciledManifestFile>(
+        path.join(this.privateRoot, "reconciled-media-manifest.json")
+      )) ??
+      (await this.loadJsonSafe<ReconciledManifestFile>(
+        path.join(this.driveBackupRoot, "reconciled-media-manifest.json")
+      ));
+
     if (variant === "video-poster") {
       return {
         candidates: [
           path.join(this.privateRoot, "video-posters", `${cleanKey}.jpg`),
-          path.join(this.privateRoot, "video-posters", `${cleanKey}.webp`)
+          path.join(this.privateRoot, "video-posters", `${cleanKey}.webp`),
+          path.join(this.driveCacheRoot, "video-posters", `${cleanKey}.jpg`),
+          path.join(this.driveCacheRoot, "video-posters", `${cleanKey}.webp`)
         ]
       };
     }
 
     if (variant === "video-web" || variant === "video") {
-      const vManifest = await this.loadJsonSafe<{ items?: ManifestVideoItem[] }>("video-manifest.json");
+      const vManifest =
+        (await this.loadJsonSafe<{ items?: ManifestVideoItem[] }>(
+          path.join(this.privateRoot, "video-manifest.json")
+        )) ??
+        (await this.loadJsonSafe<{ items?: ManifestVideoItem[] }>(
+          path.join(this.driveCacheRoot, "video-manifest.json")
+        ));
       const videoItem = vManifest?.items?.find(
         (v) => v.videoKey === cleanKey || v.id === cleanKey
       );
+      const recVideo = reconciled?.videos?.[cleanKey];
       const candidates: string[] = [];
 
       if (variant === "video-web") {
         if (videoItem?.webRelPath) {
           candidates.push(path.join(this.privateRoot, videoItem.webRelPath));
+          candidates.push(path.join(this.driveCacheRoot, videoItem.webRelPath));
         }
-        candidates.push(path.join(this.privateRoot, "video-web", `${cleanKey}.mp4`));
+        candidates.push(
+          path.join(this.privateRoot, "video-web", `${cleanKey}.mp4`),
+          path.join(this.driveCacheRoot, "video-web", `${cleanKey}.mp4`)
+        );
+        if (recVideo?.organizedRelPath) {
+          candidates.push(path.join(this.driveBackupRoot, recVideo.organizedRelPath));
+        }
         if (videoItem?.sourceRelPath) {
           candidates.push(path.join(this.projectRoot, videoItem.sourceRelPath));
         }
@@ -108,14 +142,19 @@ export class LocalMediaStorageAdapter implements MediaStorageAdapter {
         if (videoItem?.sourceRelPath) {
           candidates.push(path.join(this.projectRoot, videoItem.sourceRelPath));
         }
+        if (recVideo?.organizedRelPath) {
+          candidates.push(path.join(this.driveBackupRoot, recVideo.organizedRelPath));
+        }
         if (videoItem?.webRelPath) {
           candidates.push(path.join(this.privateRoot, videoItem.webRelPath));
+          candidates.push(path.join(this.driveCacheRoot, videoItem.webRelPath));
         }
         candidates.push(
           path.join(this.privateRoot, "video", `${cleanKey}.mp4`),
           path.join(this.privateRoot, "video", `${cleanKey}.mov`),
           path.join(this.privateRoot, "video", `${cleanKey}.webm`),
-          path.join(this.privateRoot, "video-web", `${cleanKey}.mp4`)
+          path.join(this.privateRoot, "video-web", `${cleanKey}.mp4`),
+          path.join(this.driveCacheRoot, "video-web", `${cleanKey}.mp4`)
         );
       }
 
@@ -134,29 +173,44 @@ export class LocalMediaStorageAdapter implements MediaStorageAdapter {
       };
     }
 
+    const pManifest =
+      (await this.loadJsonSafe<{ items?: ManifestPhotoItem[] }>(
+        path.join(this.privateRoot, "media-manifest.json")
+      )) ??
+      (await this.loadJsonSafe<{ items?: ManifestPhotoItem[] }>(
+        path.join(this.driveCacheRoot, "media-manifest.json")
+      ));
+    const photoItem = pManifest?.items?.find(
+      (p) => p.mediaKey === cleanKey || p.id === cleanKey
+    );
+    const recPhoto = reconciled?.photos?.[cleanKey];
+
     if (variant === "original") {
-      const pManifest = await this.loadJsonSafe<{ items?: ManifestPhotoItem[] }>("media-manifest.json");
-      const photoItem = pManifest?.items?.find(
-        (p) => p.mediaKey === cleanKey || p.id === cleanKey
-      );
-      const vManifest = await this.loadJsonSafe<{ items?: ManifestVideoItem[] }>("video-manifest.json");
+      const vManifest =
+        (await this.loadJsonSafe<{ items?: ManifestVideoItem[] }>(
+          path.join(this.privateRoot, "video-manifest.json")
+        )) ??
+        (await this.loadJsonSafe<{ items?: ManifestVideoItem[] }>(
+          path.join(this.driveCacheRoot, "video-manifest.json")
+        ));
       const videoItem = vManifest?.items?.find(
         (v) => v.videoKey === cleanKey || v.id === cleanKey
       );
+      const recVideo = reconciled?.videos?.[cleanKey];
 
       const candidates: string[] = [];
-      if (videoItem?.sourceRelPath) {
-        candidates.push(path.join(this.projectRoot, videoItem.sourceRelPath));
-      }
-      if (photoItem?.sourceRelPath) {
-        candidates.push(path.join(this.projectRoot, photoItem.sourceRelPath));
-      }
+      if (videoItem?.sourceRelPath) candidates.push(path.join(this.projectRoot, videoItem.sourceRelPath));
+      if (recVideo?.organizedRelPath) candidates.push(path.join(this.driveBackupRoot, recVideo.organizedRelPath));
+      if (photoItem?.sourceRelPath) candidates.push(path.join(this.projectRoot, photoItem.sourceRelPath));
+      if (recPhoto?.organizedRelPath) candidates.push(path.join(this.driveBackupRoot, recPhoto.organizedRelPath));
+
       candidates.push(
         path.join(this.privateRoot, "original", `${cleanKey}.png`),
         path.join(this.privateRoot, "original", `${cleanKey}.jpg`),
         path.join(this.privateRoot, "original", `${cleanKey}.jpeg`),
         path.join(this.privateRoot, "original", `${cleanKey}.webp`),
-        path.join(this.privateRoot, "optimized", "full", `${cleanKey}.webp`)
+        path.join(this.privateRoot, "optimized", "full", `${cleanKey}.webp`),
+        path.join(this.driveCacheRoot, "optimized", "full", `${cleanKey}.webp`)
       );
       return {
         candidates,
@@ -164,13 +218,26 @@ export class LocalMediaStorageAdapter implements MediaStorageAdapter {
       };
     }
 
-    return {
-      candidates: [
-        path.join(this.privateRoot, "optimized", variant, `${cleanKey}.webp`),
-        path.join(this.privateRoot, "optimized", "full", `${cleanKey}.webp`),
-        path.join(this.privateRoot, "optimized", "medium", `${cleanKey}.webp`)
-      ]
-    };
+    const candidates = [
+      path.join(this.privateRoot, "optimized", variant, `${cleanKey}.webp`),
+      path.join(this.privateRoot, "optimized", "full", `${cleanKey}.webp`),
+      path.join(this.privateRoot, "optimized", "medium", `${cleanKey}.webp`),
+      path.join(this.driveCacheRoot, "optimized", variant, `${cleanKey}.webp`),
+      path.join(this.driveCacheRoot, "optimized", "full", `${cleanKey}.webp`),
+      path.join(this.driveCacheRoot, "optimized", "medium", `${cleanKey}.webp`)
+    ];
+    if (recPhoto?.organizedRelPath) {
+      candidates.push(path.join(this.driveBackupRoot, recPhoto.organizedRelPath));
+    }
+    if (photoItem?.sourceRelPath) {
+      candidates.push(path.join(this.projectRoot, photoItem.sourceRelPath));
+    }
+    return { candidates };
+  }
+
+  private isWithinAllowedRoots(resolved: string): boolean {
+    const roots = [this.projectRoot, this.driveBackupRoot];
+    return roots.some((root) => resolved === root || resolved.startsWith(root + path.sep));
   }
 
   async resolveMediaFile(
@@ -185,8 +252,7 @@ export class LocalMediaStorageAdapter implements MediaStorageAdapter {
       if (seen.has(resolved)) continue;
       seen.add(resolved);
 
-      // Security: stay strictly within projectRoot
-      if (resolved !== this.projectRoot && !resolved.startsWith(this.projectRoot + path.sep)) {
+      if (!this.isWithinAllowedRoots(resolved)) {
         continue;
       }
 

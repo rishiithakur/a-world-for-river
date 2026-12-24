@@ -23,7 +23,7 @@ export const entranceContent = {
   subtitle: "",
   passwordPlaceholder: "Enter password",
   enterLabel: "Enter",
-  genericError: "Invalid password. Please try again."
+  genericError: "That's not the secret. Try again, my love."
 };
 
 export const universeRevealContent = {

@@ -24,10 +24,15 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
     const [driveVideoUrl, setDriveVideoUrl] = useState<string | null>(null);
     const [drivePosterUrl, setDrivePosterUrl] = useState<string | null>(null);
     const [loadingVideo, setLoadingVideo] = useState(false);
+    const [videoError, setVideoError] = useState<string | null>(null);
 
     useEffect(() => {
-      setDriveVideoUrl(null);
+      setDriveVideoUrl((prev) => {
+        if (prev) URL.revokeObjectURL(prev);
+        return null;
+      });
       setDrivePosterUrl(null);
+      setVideoError(null);
       if (!drive?.connected) return;
       let cancelled = false;
       const urls: string[] = [];
@@ -49,11 +54,18 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
     async function handleLoadDriveVideo() {
       if (!drive?.connected || loadingVideo) return;
       setLoadingVideo(true);
+      setVideoError(null);
       try {
-        const blob = await drive.fetchDriveMediaBlob(video.videoKey, "video-web");
+        const blob =
+          (await drive.fetchDriveMediaBlob(video.videoKey, "video-web")) ??
+          (await drive.fetchDriveMediaBlob(video.videoKey, "original"));
         if (blob) {
           setDriveVideoUrl(URL.createObjectURL(blob));
+        } else {
+          setVideoError("This video is still uploading or not in the selected folder yet.");
         }
+      } catch {
+        setVideoError("Unable to load this video right now.");
       } finally {
         setLoadingVideo(false);
       }
@@ -95,6 +107,11 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
           >
             {loadingVideo ? "Loading Video..." : "Load & Play Video"}
           </button>
+          {videoError && (
+            <p className="absolute bottom-3 rounded-full bg-black/80 px-4 py-1 text-xs text-blush">
+              {videoError}
+            </p>
+          )}
         </div>
       );
     }

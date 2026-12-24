@@ -9,7 +9,7 @@ const bodySchema = z.object({
   password: z.string().min(1).max(256)
 });
 
-const GENERIC_ERROR = { error: "Invalid password or too many attempts. Please try again later." };
+const GENERIC_ERROR = { error: "That's not the secret. Try again, my love." };
 
 export async function POST(req: NextRequest) {
   // Rate limit by IP (best-effort — trust X-Forwarded-For behind a proxy/CDN

@@ -40,9 +40,8 @@ export function SecretDoor({ onUnlocked }: SecretDoorProps) {
     setError(null);
 
     if (IS_STATIC_PREVIEW) {
-      // No password finalized yet -> allow clean preview entry only when key hash is unset
       if (!EXPECTED_STATIC_HASH) {
-        onUnlocked();
+        setError(entranceContent.genericError);
         return;
       }
       const candidate = password.trim().toLowerCase();
@@ -85,8 +84,6 @@ export function SecretDoor({ onUnlocked }: SecretDoorProps) {
       setLoading(false);
     }
   }
-
-  const awaitingPasswordConfig = IS_STATIC_PREVIEW && !EXPECTED_STATIC_HASH;
 
   return (
     <motion.div
@@ -162,9 +159,7 @@ export function SecretDoor({ onUnlocked }: SecretDoorProps) {
             type="password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder={
-              awaitingPasswordConfig ? "Enter password (pending configuration)" : "Enter secret password"
-            }
+            placeholder="Enter secret password"
             autoComplete="off"
             className="w-full rounded-full border border-gold/55 bg-burgundy/65 px-7 py-3.5 text-center font-body text-sm tracking-widest text-ivory placeholder:text-blush/45 outline-none backdrop-blur-sm transition focus:border-gold focus:bg-burgundy/85"
           />
@@ -176,7 +171,7 @@ export function SecretDoor({ onUnlocked }: SecretDoorProps) {
             disabled={loading}
             className="mt-1 min-h-[44px] rounded-full border-2 border-gold/80 bg-gold/15 px-10 py-3 font-title text-xs uppercase tracking-[0.28em] text-gold shadow-lg shadow-black/40 transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
           >
-            {loading ? "Opening…" : awaitingPasswordConfig ? "Enter Birthday Experience" : "Unlock Surprise"}
+            {loading ? "Opening…" : "Unlock Surprise"}
           </button>
         </motion.form>
       </motion.div>

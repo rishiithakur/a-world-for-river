@@ -8,10 +8,12 @@
 ---
 
 ## 2. GitHub Pages Entrance Notice & Private Media Security
-- On **GitHub Pages** (`NEXT_PUBLIC_STATIC_PREVIEW=true`), static hosting has no server runtime. Any password check set via `NEXT_PUBLIC_ENTRANCE_KEY_SHA256` (optional SHA-256 of the lowercase secret phrase stored as a GitHub Actions Variable once supplied) acts **strictly as an interactive front-door UX gate**, NOT server-grade access control.
-- Real protection of private photos and videos relies on **either**:
-  1. Keeping your `A WORLD FOR RIVER` Google Drive folder **Restricted** ("Only people with access can open") so only River's authorized Google account can fetch Drive blobs after signing into Google OAuth 2.0 (`NEXT_PUBLIC_GOOGLE_CLIENT_ID`), **or**
-  2. Running the Next.js server backend locally (`npm run build && npm start`) where `/api/auth` checks `ACCESS_PASSWORD_HASH` via case-insensitive `bcrypt` (`HttpOnly` JWT cookies) and `/api/media` streams private assets.
+- On **GitHub Pages** (`NEXT_PUBLIC_STATIC_PREVIEW=true`), static hosting has no server runtime. The client-side SHA-256 check (`NEXT_PUBLIC_ENTRANCE_KEY_SHA256`, default compiled digest for the shared gift entrance code with zero plaintext stored in the repository) acts **strictly as an interactive front-door UX gate**, NOT server-grade access control or encryption for private media.
+- Never place personal photos/videos, `.env` secrets, Google Drive folder IDs, or private URLs in the public GitHub repository.
+- Real protection of private photos and videos relies on:
+  1. Keeping `A WORLD FOR RIVER` on Google Drive **Restricted** ("Only people with access can open") so only River's authorized Google account can fetch Drive blobs via Google OAuth 2.0 (`NEXT_PUBLIC_GOOGLE_CLIENT_ID`), **or**
+  2. Attaching your local `A WORLD FOR RIVER` / `private-media` backup folder directly in the browser via **Select Local Folder** (stays 100% on-device in RAM), **or**
+  3. Running the Next.js server backend locally (`npm run build && npm start` with `STORAGE_PROVIDER=local` or `STORAGE_PROVIDER=hybrid`) where `/api/auth` verifies `ACCESS_PASSWORD_HASH` via `bcrypt` (`HttpOnly` JWT cookies) and `/api/media` streams private assets (checking Google Drive first and falling back to local backup if files are still uploading).
 
 1. **Restrict Google Drive Sharing:**
    - Set `A WORLD FOR RIVER` on Google Drive to **Restricted** ("Only people with access can open") and share Viewer access **exclusively** with River's Google email address and your own. Never set it to "Anyone with the link".

@@ -7,6 +7,7 @@ import { christmasFamilyContent } from "@/config/content";
 import { generatedRiverVideos } from "@/config/generated-videos";
 import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 import { ProtectedVideoPlayer } from "@/components/shared/ProtectedVideoPlayer";
+import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 
 /**
  * Dedicated "Christmas & Family" Page:
@@ -16,6 +17,21 @@ import { ProtectedVideoPlayer } from "@/components/shared/ProtectedVideoPlayer";
 export function ChristmasFamilySection() {
   const familyVideo = generatedRiverVideos.find((v) => v.videoKey === "vid-cele-family");
   const [playingFamilyVideo, setPlayingFamilyVideo] = useState(false);
+  const drive = useDriveSession();
+
+  async function handleStaticDownload() {
+    if (!familyVideo || !drive?.connected) return;
+    const blob = await drive.fetchDriveMediaBlob(familyVideo.videoKey, "video-web");
+    if (!blob) return;
+    const u = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = u;
+    a.download = familyVideo.downloadFilename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(u), 1500);
+  }
 
   return (
     <section className="relative min-h-screen overflow-hidden bg-gradient-to-b from-[#0f291e] via-[#133527] to-[#0c2017] px-4 pb-20 pt-24 text-ivory sm:px-8 md:pt-28">
@@ -90,7 +106,7 @@ export function ChristmasFamilySection() {
                       <h2 className="font-title text-xl text-ivory">{familyVideo.title}</h2>
                     </div>
                   </div>
-                  {!IS_STATIC_PREVIEW && (
+                  {!IS_STATIC_PREVIEW ? (
                     <a
                       href={getMediaUrl(familyVideo.videoKey, "video-web", {
                         download: true,
@@ -102,7 +118,16 @@ export function ChristmasFamilySection() {
                       <Download size={13} />
                       <span>Download Video</span>
                     </a>
-                  )}
+                  ) : drive?.connected ? (
+                    <button
+                      type="button"
+                      onClick={() => void handleStaticDownload()}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-burgundy/70 px-3.5 py-1.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
+                    >
+                      <Download size={13} />
+                      <span>Download Video</span>
+                    </button>
+                  ) : null}
                 </div>
 
                 <div className="overflow-hidden rounded-xl border border-gold/35 bg-black">

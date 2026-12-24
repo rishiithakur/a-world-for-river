@@ -143,7 +143,7 @@ export function useSequentialDownload() {
       finished: !cancelledRef.current,
       cancelled: cancelledRef.current
     }));
-  }, []);
+  }, [drive]);
 
   return { state, startQueue, cancel, dismiss };
 }
