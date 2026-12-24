@@ -54,6 +54,7 @@ jobs:
           NEXT_PUBLIC_STATIC_PREVIEW: "true"
           NEXT_PUBLIC_BASE_PATH: "/a-world-for-river"
           NEXT_PUBLIC_GOOGLE_CLIENT_ID: ${{ vars.NEXT_PUBLIC_GOOGLE_CLIENT_ID }}
+          NEXT_PUBLIC_ENTRANCE_KEY_SHA256: ${{ vars.NEXT_PUBLIC_ENTRANCE_KEY_SHA256 }}
         run: |
           # Server API routes & middleware remain preserved in Git for server deployments,
           # and are excluded on the ephemeral CI runner solely for static HTML export.

@@ -7,8 +7,11 @@
 
 ---
 
-## 2. How Private Media Playback Works Without Exposing Personal Files
-Because GitHub Pages serves static files only, it cannot hold server secrets or verify `bcrypt` passwords with `HttpOnly` cookies. To keep all personal photos and videos **Restricted** on Google Drive while still enabling playback on GitHub Pages:
+## 2. GitHub Pages Entrance Notice & Private Media Security
+- On **GitHub Pages** (`NEXT_PUBLIC_STATIC_PREVIEW=true`), static hosting has no server runtime. Any password check set via `NEXT_PUBLIC_ENTRANCE_KEY_SHA256` (optional SHA-256 of the lowercase secret phrase stored as a GitHub Actions Variable once supplied) acts **strictly as an interactive front-door UX gate**, NOT server-grade access control.
+- Real protection of private photos and videos relies on **either**:
+  1. Keeping your `A WORLD FOR RIVER` Google Drive folder **Restricted** ("Only people with access can open") so only River's authorized Google account can fetch Drive blobs after signing into Google OAuth 2.0 (`NEXT_PUBLIC_GOOGLE_CLIENT_ID`), **or**
+  2. Running the Next.js server backend locally (`npm run build && npm start`) where `/api/auth` checks `ACCESS_PASSWORD_HASH` via case-insensitive `bcrypt` (`HttpOnly` JWT cookies) and `/api/media` streams private assets.
 
 1. **Restrict Google Drive Sharing:**
    - Set `A WORLD FOR RIVER` on Google Drive to **Restricted** ("Only people with access can open") and share Viewer access **exclusively** with River's Google email address and your own. Never set it to "Anyone with the link".

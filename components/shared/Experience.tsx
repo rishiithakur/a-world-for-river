@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Lock, Menu, X } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Lock, Menu, X } from "lucide-react";
 import { SecretDoor } from "@/components/entrance/SecretDoor";
 import { UniverseReveal } from "@/components/birthday/UniverseReveal";
+import { BeforeYouBeginPage } from "@/components/birthday/BeforeYouBeginPage";
 import { TheBeginning } from "@/components/birthday/TheBeginning";
 import { HeartMemories } from "@/components/heart-collage/HeartMemories";
 import { JourneyTimeline } from "@/components/timeline/JourneyTimeline";
@@ -30,6 +31,7 @@ export type Stage =
   | "checking"
   | "locked"
   | "home"
+  | "before-you-begin"
   | "beginning"
   | "heart-memories"
   | "timeline"
@@ -38,10 +40,10 @@ export type Stage =
   | "wishes"
   | "photos-2026"
   | "curated-portraits"
-  | "video-messages"
-  | "celebration-videos"
   | "memories-2025"
   | "memories-early-2026"
+  | "video-messages"
+  | "celebration-videos"
   | "christmas-family"
   | "letter"
   | "dreams"
@@ -51,15 +53,16 @@ export type Stage =
 interface PageDef {
   id: Exclude<Stage, "checking" | "locked">;
   label: string;
-  group: "Your Special Day" | "Heart & Memories" | "Videos & Letters" | "Forever";
+  group: "Opening" | "Heart & Memories" | "Videos & Letters" | "Forever";
 }
 
 const PAGES: PageDef[] = [
-  { id: "home", label: "Welcome to Your Little World", group: "Your Special Day" },
-  { id: "beginning", label: "25 December · How It Began", group: "Your Special Day" },
-  { id: "heart-memories", label: "The Heart of My Memories", group: "Your Special Day" },
-  { id: "timeline", label: "A Birthday Written in Memories", group: "Your Special Day" },
-  { id: "interests", label: "Everything I Love About You", group: "Your Special Day" },
+  { id: "home", label: "Happy Birthday Opening", group: "Opening" },
+  { id: "before-you-begin", label: "Before You Begin", group: "Opening" },
+  { id: "beginning", label: "25 December · How It Began", group: "Opening" },
+  { id: "heart-memories", label: "The Heart of My Memories", group: "Opening" },
+  { id: "timeline", label: "A Birthday Written in Memories", group: "Heart & Memories" },
+  { id: "interests", label: "Everything I Love About You", group: "Heart & Memories" },
   { id: "thousand-names", label: "A Thousand Names, One Love", group: "Heart & Memories" },
   { id: "wishes", label: "Happy Birthday, My Love", group: "Heart & Memories" },
   { id: "photos-2026", label: "A Collection of Photographs", group: "Heart & Memories" },
@@ -75,18 +78,20 @@ const PAGES: PageDef[] = [
   { id: "finale", label: "One Last Message", group: "Forever" }
 ];
 
+// Concise, non-overlapping desktop quick bar links
 const QUICK_NAV_IDS: PageDef["id"][] = [
   "home",
+  "before-you-begin",
   "heart-memories",
   "thousand-names",
   "photos-2026",
   "video-messages",
-  "memories-2025",
-  "letter",
-  "dreams"
+  "letter"
 ];
 
-function resolveInitialHashStage(): Stage | null {
+const STATIC_UNLOCK_SESSION_KEY = "river_static_unlocked";
+
+function resolveHashStage(): Stage | null {
   if (typeof window === "undefined") return null;
   const h = window.location.hash.replace(/^#/, "");
   if (PAGES.some((p) => p.id === h)) {
@@ -105,13 +110,17 @@ export function Experience() {
 
 function ExperienceInner() {
   const [stage, setStage] = useState<Stage>("checking");
+  const [historyStack, setHistoryStack] = useState<Stage[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const drive = useDriveSession();
 
   useEffect(() => {
-    const hashStage = resolveInitialHashStage();
+    const hashStage = resolveHashStage();
     if (IS_STATIC_PREVIEW) {
-      setStage(hashStage ?? "home");
+      const unlocked =
+        typeof window !== "undefined" &&
+        window.sessionStorage.getItem(STATIC_UNLOCK_SESSION_KEY) === "1";
+      setStage(unlocked ? (hashStage ?? "home") : "locked");
       return;
     }
 
@@ -130,37 +139,81 @@ function ExperienceInner() {
     };
   }, []);
 
+  // Keep Next stage synchronized cleanly with browser Back/Forward buttons
   useEffect(() => {
     if (typeof window === "undefined") return;
-    function onHashChange() {
-      const target = resolveInitialHashStage();
+    function syncFromUrl() {
+      const target = resolveHashStage();
       if (target && stage !== "locked" && stage !== "checking") {
         setStage(target);
+        setMobileMenuOpen(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
     }
-    window.addEventListener("hashchange", onHashChange);
-    return () => window.removeEventListener("hashchange", onHashChange);
+    window.addEventListener("popstate", syncFromUrl);
+    window.addEventListener("hashchange", syncFromUrl);
+    return () => {
+      window.removeEventListener("popstate", syncFromUrl);
+      window.removeEventListener("hashchange", syncFromUrl);
+    };
   }, [stage]);
 
-  function navigateTo(next: Stage) {
-    setMobileMenuOpen(false);
-    setStage(next);
-    if (typeof window !== "undefined") {
-      if (next !== "locked" && next !== "checking") {
-        window.history.replaceState(null, "", `#${next}`);
+  const navigateTo = useCallback(
+    (next: Stage, pushHistory = true) => {
+      setMobileMenuOpen(false);
+      if (next !== stage && stage !== "checking" && stage !== "locked") {
+        setHistoryStack((prev) => [...prev.slice(-30), stage]);
       }
+      setStage(next);
+      if (typeof window !== "undefined") {
+        if (next !== "locked" && next !== "checking") {
+          const nextHash = `#${next}`;
+          if (pushHistory && window.location.hash !== nextHash) {
+            window.history.pushState({ stage: next }, "", nextHash);
+          } else {
+            window.history.replaceState({ stage: next }, "", nextHash);
+          }
+        }
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    },
+    [stage]
+  );
+
+  function handleUnlock() {
+    if (IS_STATIC_PREVIEW && typeof window !== "undefined") {
+      window.sessionStorage.setItem(STATIC_UNLOCK_SESSION_KEY, "1");
+    }
+    const initial = resolveHashStage() ?? "home";
+    setStage(initial);
+    if (typeof window !== "undefined") {
+      window.history.replaceState({ stage: initial }, "", `#${initial}`);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
   }
 
-  function handleUnlock() {
-    navigateTo(resolveInitialHashStage() ?? "home");
+  function handleGoBack() {
+    setMobileMenuOpen(false);
+    if (typeof window !== "undefined" && historyStack.length > 0) {
+      const previous = historyStack[historyStack.length - 1];
+      setHistoryStack((prev) => prev.slice(0, -1));
+      setStage(previous);
+      window.history.replaceState({ stage: previous }, "", `#${previous}`);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    const idx = PAGES.findIndex((p) => p.id === stage);
+    if (idx > 0) {
+      navigateTo(PAGES[idx - 1].id);
+    }
   }
 
   async function handleLogout() {
     setMobileMenuOpen(false);
-    if (!IS_STATIC_PREVIEW) {
+    setHistoryStack([]);
+    if (IS_STATIC_PREVIEW && typeof window !== "undefined") {
+      window.sessionStorage.removeItem(STATIC_UNLOCK_SESSION_KEY);
+    } else {
       await fetch("/api/session", { method: "DELETE", credentials: "include" }).catch(() => {});
     }
     if (typeof window !== "undefined") {
@@ -174,12 +227,13 @@ function ExperienceInner() {
   const prevPage = pageIdx > 0 ? PAGES[pageIdx - 1] : null;
   const nextPage = pageIdx >= 0 && pageIdx < PAGES.length - 1 ? PAGES[pageIdx + 1] : null;
   const isUnlocked = stage !== "checking" && stage !== "locked";
+  const canGoBack = historyStack.length > 0 || pageIdx > 0;
 
   return (
     <main className="relative min-h-screen bg-burgundy text-ivory">
-      {/* Enchanted Burgundy & Gold Header */}
+      {/* Enchanted Header with Accurate Dynamic Navigation & Back Button */}
       {isUnlocked && (
-        <header className="fixed inset-x-0 top-0 z-40 border-b border-gold/25 bg-burgundy/88 backdrop-blur-md">
+        <header className="fixed inset-x-0 top-0 z-40 border-b border-gold/25 bg-burgundy/90 backdrop-blur-md">
           {pageIdx >= 0 && (
             <div className="h-[2px] w-full bg-burgundy">
               <div
@@ -189,16 +243,30 @@ function ExperienceInner() {
             </div>
           )}
 
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-2.5 sm:px-6">
-            <button
-              type="button"
-              onClick={() => navigateTo("home")}
-              className="shrink-0 font-script text-2xl text-gold transition hover:text-ivory sm:text-3xl"
-            >
-              For River
-            </button>
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
+            <div className="flex items-center gap-2">
+              {canGoBack && (
+                <button
+                  type="button"
+                  onClick={handleGoBack}
+                  aria-label="Go back to previous page"
+                  className="inline-flex items-center gap-1 rounded-full border border-gold/45 bg-darkRose/60 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-gold transition hover:bg-gold hover:text-burgundy"
+                >
+                  <ArrowLeft size={13} />
+                  <span>Back</span>
+                </button>
+              )}
 
-            <nav aria-label="Primary chapters" className="hidden items-center gap-1.5 xl:flex">
+              <button
+                type="button"
+                onClick={() => navigateTo("home")}
+                className="shrink-0 font-script text-2xl text-gold transition hover:text-ivory sm:text-3xl"
+              >
+                For River
+              </button>
+            </div>
+
+            <nav aria-label="Primary pages" className="hidden items-center gap-1.5 xl:flex">
               {QUICK_NAV_IDS.map((pid) => {
                 const def = PAGES.find((p) => p.id === pid);
                 if (!def) return null;
@@ -225,11 +293,11 @@ function ExperienceInner() {
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
                 aria-expanded={mobileMenuOpen}
-                aria-label="Open all chapters"
+                aria-label="Open all pages"
                 className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-darkRose/70 px-3.5 py-1.5 text-xs uppercase tracking-[0.16em] text-gold transition hover:bg-gold hover:text-burgundy"
               >
                 {mobileMenuOpen ? <X size={14} /> : <Menu size={14} />}
-                <span>Chapters ({PAGES.length})</span>
+                <span>All Pages ({PAGES.length})</span>
               </button>
 
               {!IS_STATIC_PREVIEW ? (
@@ -265,34 +333,34 @@ function ExperienceInner() {
           {mobileMenuOpen && (
             <div className="max-h-[82vh] overflow-y-auto border-t border-gold/25 bg-[#2d0a17]/98 px-4 py-5 shadow-2xl backdrop-blur-xl sm:px-8">
               <div className="mx-auto grid max-w-6xl grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {(
-                  ["Your Special Day", "Heart & Memories", "Videos & Letters", "Forever"] as const
-                ).map((grp) => (
-                  <div key={grp} className="space-y-2">
-                    <p className="border-b border-gold/25 pb-1.5 text-[11px] uppercase tracking-[0.24em] text-gold">
-                      {grp}
-                    </p>
-                    <div className="flex flex-col gap-1.5">
-                      {PAGES.filter((p) => p.group === grp).map((p) => {
-                        const active = stage === p.id;
-                        return (
-                          <button
-                            key={p.id}
-                            type="button"
-                            onClick={() => navigateTo(p.id)}
-                            className={`rounded-xl border px-3 py-2 text-left text-xs tracking-[0.06em] transition ${
-                              active
-                                ? "border-gold bg-gold font-semibold text-burgundy"
-                                : "border-gold/20 bg-darkRose/30 text-ivory/90 hover:border-gold/55 hover:bg-darkRose/60"
-                            }`}
-                          >
-                            {p.label}
-                          </button>
-                        );
-                      })}
+                {(["Opening", "Heart & Memories", "Videos & Letters", "Forever"] as const).map(
+                  (grp) => (
+                    <div key={grp} className="space-y-2">
+                      <p className="border-b border-gold/25 pb-1.5 text-[11px] uppercase tracking-[0.24em] text-gold">
+                        {grp}
+                      </p>
+                      <div className="flex flex-col gap-1.5">
+                        {PAGES.filter((p) => p.group === grp).map((p) => {
+                          const active = stage === p.id;
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => navigateTo(p.id)}
+                              className={`rounded-xl border px-3 py-2 text-left text-xs tracking-[0.06em] transition ${
+                                active
+                                  ? "border-gold bg-gold font-semibold text-burgundy"
+                                  : "border-gold/20 bg-darkRose/30 text-ivory/90 hover:border-gold/55 hover:bg-darkRose/60"
+                              }`}
+                            >
+                              {p.label}
+                            </button>
+                          );
+                        })}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                )}
               </div>
             </div>
           )}
@@ -309,7 +377,14 @@ function ExperienceInner() {
         {stage === "locked" && <SecretDoor key="locked" onUnlocked={handleUnlock} />}
 
         {stage === "home" && (
-          <UniverseReveal key="home" onContinue={() => navigateTo("beginning")} />
+          <UniverseReveal key="home" onContinue={() => navigateTo("before-you-begin")} />
+        )}
+
+        {stage === "before-you-begin" && (
+          <BeforeYouBeginPage
+            key="before-you-begin"
+            onContinue={() => navigateTo("beginning")}
+          />
         )}
 
         {stage === "beginning" && (
@@ -387,7 +462,7 @@ function ExperienceInner() {
             </div>
 
             <p className="text-center text-[11px] uppercase tracking-[0.24em] text-gold/80">
-              {pageIdx + 1} / {PAGES.length} · {currentPage.label}
+              Page {pageIdx + 1} of {PAGES.length} · {currentPage.label}
             </p>
 
             <div className="w-full sm:w-auto">
@@ -406,7 +481,7 @@ function ExperienceInner() {
                   onClick={() => navigateTo("home")}
                   className="flex w-full items-center justify-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-gold transition hover:bg-gold hover:text-burgundy sm:w-auto"
                 >
-                  <span>Back to Beginning</span>
+                  <span>Return to Happy Birthday Opening</span>
                 </button>
               )}
             </div>
