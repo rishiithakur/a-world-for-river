@@ -78,12 +78,12 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
       filteredPhotos.map((p) => ({
         id: p.id,
         mediaKey: p.imageKey,
-        variant: "full",
-        url: getMediaUrl(p.imageKey, "full", {
+        variant: "original",
+        url: getMediaUrl(p.imageKey, "original", {
           download: true,
-          filename: `${p.id}.webp`
+          filename: `${p.id}.jpg`
         }),
-        filename: `${p.id}.webp`,
+        filename: `${p.id}.jpg`,
         label: p.title
       }))
     );
@@ -236,12 +236,12 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
                           {
                             id: photo.id,
                             mediaKey: photo.imageKey,
-                            variant: "full",
-                            url: getMediaUrl(photo.imageKey, "full", {
+                            variant: "original",
+                            url: getMediaUrl(photo.imageKey, "original", {
                               download: true,
-                              filename: `${photo.id}.webp`
+                              filename: `${photo.id}.jpg`
                             }),
-                            filename: `${photo.id}.webp`,
+                            filename: `${photo.id}.jpg`,
                             label: photo.title
                           }
                         ])

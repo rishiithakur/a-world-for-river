@@ -47,7 +47,7 @@ export function PhotoLightbox({ photos, activeIndex, onClose, onChangeIndex }: P
     const u = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = u;
-    a.download = `${activePhoto.id}.webp`;
+    a.download = `${activePhoto.id}.jpg`;
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);

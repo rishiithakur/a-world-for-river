@@ -20,15 +20,15 @@ function deterministic(seed: number): number {
 }
 
 /**
- * Lightweight, GPU-friendly SVG floral atmosphere tailored per chapter.
- * Uses curved rose petals, drifting magnolia blossoms, and champagne-gold
- * light particles without obstructing foreground photographs or typography.
+ * Fast, GPU-friendly floral atmosphere. Uses lightweight radial CSS glows
+ * (avoiding heavy full-screen CSS filter blur repaints on phones) and trims
+ * ambient particles on small screens for silky-smooth mobile scrolling.
  */
 export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
   const petalCount =
-    variant === "petal-shower" ? 16 : variant === "blooming-finale" ? 14 : variant === "garden-night" ? 12 : 9;
-  const magnoliaCount = variant === "magnolia-drift" || variant === "blooming-finale" ? 5 : variant === "garden-night" ? 3 : 2;
-  const sparkCount = variant === "golden-aura" || variant === "blooming-finale" ? 14 : 8;
+    variant === "petal-shower" ? 10 : variant === "blooming-finale" ? 9 : 7;
+  const magnoliaCount = variant === "magnolia-drift" || variant === "blooming-finale" ? 4 : 2;
+  const sparkCount = variant === "golden-aura" || variant === "blooming-finale" ? 8 : 5;
 
   const petals = useMemo(
     () =>
@@ -38,9 +38,9 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
           id: `petal-${i}`,
           left: deterministic(s * 3 + 1) * 96 + 2,
           delay: deterministic(s * 3 + 2) * 7,
-          duration: 12 + deterministic(s * 3 + 3) * 9,
-          sway: (deterministic(s * 5 + 1) - 0.5) * 90,
-          size: 14 + deterministic(s * 7 + 1) * 14,
+          duration: 13 + deterministic(s * 3 + 3) * 8,
+          sway: (deterministic(s * 5 + 1) - 0.5) * 70,
+          size: 14 + deterministic(s * 7 + 1) * 12,
           rotateStart: deterministic(s * 11) * 180,
           tone: i % 3 === 0 ? "#A83F59" : i % 3 === 1 ? "#D79AA6" : "#EFCFD1"
         };
@@ -56,9 +56,9 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
           id: `mag-${i}`,
           left: 8 + deterministic(s * 4 + 1) * 84,
           top: 10 + deterministic(s * 4 + 2) * 75,
-          duration: 14 + deterministic(s * 4 + 3) * 8,
+          duration: 15 + deterministic(s * 4 + 3) * 7,
           delay: deterministic(s * 6 + 1) * 4,
-          size: 28 + deterministic(s * 9) * 20
+          size: 28 + deterministic(s * 9) * 18
         };
       }),
     [magnoliaCount, variant]
@@ -72,9 +72,9 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
           id: `spark-${i}`,
           left: 5 + deterministic(s * 2 + 1) * 90,
           top: 6 + deterministic(s * 2 + 2) * 86,
-          duration: 3.5 + deterministic(s * 2 + 3) * 3.5,
+          duration: 3.8 + deterministic(s * 2 + 3) * 3.2,
           delay: deterministic(s * 5 + 2) * 4,
-          size: 3 + deterministic(s * 7 + 3) * 4
+          size: 3 + deterministic(s * 7 + 3) * 3.5
         };
       }),
     [sparkCount, variant]
@@ -82,20 +82,16 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
 
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
-      {/* Gentle breathing garden glow */}
-      <motion.div
-        animate={{ opacity: [0.35, 0.55, 0.35], scale: [1, 1.04, 1] }}
-        transition={{ duration: 11, repeat: Infinity, ease: "easeInOut" }}
-        className="absolute -top-32 left-1/2 h-[520px] w-[520px] -translate-x-1/2 rounded-full bg-darkRose/30 blur-[120px]"
-      />
-      <motion.div
-        animate={{ opacity: [0.22, 0.38, 0.22] }}
-        transition={{ duration: 13, repeat: Infinity, ease: "easeInOut", delay: 2 }}
-        className="absolute -bottom-24 right-[-10%] h-[420px] w-[420px] rounded-full bg-gold/15 blur-[130px]"
+      {/* Zero-cost radial glow gradients (much faster than large animated CSS blurs on phones) */}
+      <div
+        className="absolute inset-0 opacity-65"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 10%, rgba(168,63,89,0.22), transparent 52%), radial-gradient(circle at 85% 90%, rgba(201,166,107,0.12), transparent 48%)"
+        }}
       />
 
-      {/* Falling & sideways-drifting curved SVG rose petals */}
-      {petals.map((p) => (
+      {petals.map((p, idx) => (
         <motion.svg
           key={p.id}
           viewBox="0 0 32 32"
@@ -103,9 +99,9 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
           initial={{ y: "-8vh", x: 0, opacity: 0, rotate: p.rotateStart }}
           animate={{
             y: "108vh",
-            x: [0, p.sway, -p.sway * 0.5, p.sway * 0.4],
-            opacity: [0, 0.78, 0.75, 0],
-            rotate: p.rotateStart + 240
+            x: [0, p.sway, -p.sway * 0.45, p.sway * 0.35],
+            opacity: [0, 0.72, 0.7, 0],
+            rotate: p.rotateStart + 220
           }}
           transition={{
             duration: p.duration,
@@ -113,7 +109,7 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
             repeat: Infinity,
             ease: "linear"
           }}
-          className="absolute"
+          className={`absolute will-change-transform ${idx >= 5 ? "hidden sm:block" : ""}`}
         >
           <path
             d="M16 3 C24 8, 28 18, 19 28 C12 29, 4 21, 7 12 C9 7, 12 4, 16 3 Z"
@@ -130,17 +126,16 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
         </motion.svg>
       ))}
 
-      {/* Slowly floating Magnolia blossoms */}
-      {magnolias.map((m) => (
+      {magnolias.map((m, idx) => (
         <motion.svg
           key={m.id}
           viewBox="0 0 64 64"
           style={{ left: `${m.left}%`, top: `${m.top}%`, width: m.size, height: m.size }}
           animate={{
-            y: [-10, 14, -10],
-            x: [-8, 10, -8],
-            rotate: [-8, 8, -8],
-            opacity: [0.22, 0.45, 0.22]
+            y: [-10, 12, -10],
+            x: [-6, 8, -6],
+            rotate: [-6, 6, -6],
+            opacity: [0.22, 0.42, 0.22]
           }}
           transition={{
             duration: m.duration,
@@ -148,7 +143,7 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
             repeat: Infinity,
             ease: "easeInOut"
           }}
-          className="absolute"
+          className={`absolute will-change-transform ${idx >= 2 ? "hidden md:block" : ""}`}
         >
           <g transform="translate(32,32)">
             {[0, 60, 120, 180, 240, 300].map((deg) => (
@@ -168,14 +163,13 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
         </motion.svg>
       ))}
 
-      {/* Warm champagne gold particles */}
-      {sparks.map((s) => (
+      {sparks.map((s, idx) => (
         <motion.span
           key={s.id}
           style={{ left: `${s.left}%`, top: `${s.top}%`, width: s.size, height: s.size }}
           animate={{
-            opacity: [0.1, 0.85, 0.1],
-            scale: [0.7, 1.3, 0.7]
+            opacity: [0.15, 0.8, 0.15],
+            scale: [0.8, 1.25, 0.8]
           }}
           transition={{
             duration: s.duration,
@@ -183,7 +177,9 @@ export function FloralEnvironment({ variant }: FloralEnvironmentProps) {
             repeat: Infinity,
             ease: "easeInOut"
           }}
-          className="absolute rounded-full bg-gold shadow-[0_0_12px_rgba(201,166,107,0.75)]"
+          className={`absolute rounded-full bg-gold shadow-[0_0_10px_rgba(201,166,107,0.65)] will-change-transform ${
+            idx >= 4 ? "hidden sm:block" : ""
+          }`}
         />
       ))}
     </div>

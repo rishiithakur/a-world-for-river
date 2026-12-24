@@ -143,6 +143,7 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
             key={video.videoKey}
             src={directPreviewUrl}
             title={video.title}
+            loading="lazy"
             allow="autoplay; fullscreen"
             allowFullScreen
             className={`aspect-video w-full rounded-xl border-0 bg-black ${className ?? ""}`}

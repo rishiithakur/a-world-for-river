@@ -22,23 +22,42 @@ export function hasDirectDriveMedia(key: string): boolean {
   return Boolean(drivePhotoFileIds[key] || driveVideoFileIds[key]);
 }
 
+/**
+ * Resolves photographs at crisp high resolution:
+ * - `thumb`: 800px (crisp on Retina mobile & heart collage)
+ * - `medium`: 1800px (full HD clarity across desktop/tablet/TV grids)
+ * - `full` / `original`: `=s0` (uncapped true original resolution from Drive)
+ */
 export function getDirectDriveImageUrl(key: string, variant: MediaVariant = "medium"): string | null {
   const fileId = drivePhotoFileIds[key];
   if (!fileId) return null;
-  const widthMap: Record<string, number> = {
-    thumb: 420,
-    medium: 1080,
-    full: 1600,
-    original: 2400
-  };
-  const width = widthMap[variant] ?? 1080;
+  if (variant === "full" || variant === "original") {
+    return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=s0`;
+  }
+  const width = variant === "thumb" ? 800 : 1800;
   return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w${width}`;
+}
+
+/**
+ * Responsive srcSet so phones download optimal fast Retina bytes while desktops/TVs
+ * and full-screen viewers seamlessly receive maximum resolution up to `=s0`.
+ */
+export function getDirectDriveImageSrcSet(key: string): string | undefined {
+  const fileId = drivePhotoFileIds[key];
+  if (!fileId) return undefined;
+  const enc = encodeURIComponent(fileId);
+  return [
+    `https://lh3.googleusercontent.com/d/${enc}=w600 600w`,
+    `https://lh3.googleusercontent.com/d/${enc}=w1200 1200w`,
+    `https://lh3.googleusercontent.com/d/${enc}=w2000 2000w`,
+    `https://lh3.googleusercontent.com/d/${enc}=s0 3200w`
+  ].join(", ");
 }
 
 export function getDirectDriveVideoPosterUrl(key: string): string | null {
   const fileId = driveVideoFileIds[key];
   if (!fileId) return null;
-  return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w1200`;
+  return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w1600`;
 }
 
 export function getDirectDriveVideoStreamUrl(key: string): string | null {
@@ -55,7 +74,7 @@ export function getDirectDriveVideoPreviewUrl(key: string): string | null {
 
 /**
  * Resolves media through the session-authenticated `/api/media` gateway in Node server mode,
- * or directly through Drive media URLs in static GitHub Pages mode when downloaded individually.
+ * or directly through Drive max-quality media URLs in static GitHub Pages mode.
  */
 export function getMediaUrl(
   key: string,

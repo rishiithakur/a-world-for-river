@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Download, Heart, Sparkles } from "lucide-react";
 import { surpriseInteractionsContent, turkishCardContent } from "@/config/content";
 import { getBirthdayCollectionVideos } from "@/config/videos";
-import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl, hasDirectDriveMedia } from "@/lib/media-url";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
 import { FloralFrameAccent } from "@/components/floral/FloralFrameAccent";
 import { ProtectedVideoPlayer } from "@/components/shared/ProtectedVideoPlayer";
@@ -103,13 +103,14 @@ export function BirthdayWishesPage() {
                       <span className="rounded-full border border-gold/45 bg-darkRose/70 px-3 py-0.5 text-[10px] uppercase tracking-[0.2em] text-gold">
                         {v.shortLabel}
                       </span>
-                      {!IS_STATIC_PREVIEW && (
+                      {(!IS_STATIC_PREVIEW || hasDirectDriveMedia(v.videoKey)) && (
                         <a
                           href={getMediaUrl(v.videoKey, "video-web", {
                             download: true,
                             filename: v.downloadFilename
                           })}
                           download={v.downloadFilename}
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 px-3 py-1 text-[11px] uppercase tracking-[0.16em] text-gold transition hover:bg-gold hover:text-burgundy"
                         >
                           <Download size={12} />
