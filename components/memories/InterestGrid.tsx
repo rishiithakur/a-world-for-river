@@ -4,16 +4,17 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { worldOfRiverContent } from "@/config/content";
+import { withBasePath } from "@/lib/media-url";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
 import { FloralFrameAccent } from "@/components/floral/FloralFrameAccent";
 
 const CARD_IMAGE_MAP: Record<string, string> = {
-  roses: "/decorative/world-roses.jpg",
-  magnolia: "/decorative/world-magnolia.jpg",
-  cats: "/decorative/world-cats.jpg",
-  dogs: "/decorative/world-dogs.jpg",
-  hulk: "/decorative/world-hulk.jpg",
-  spiders: "/decorative/world-spiders.jpg"
+  roses: withBasePath("/decorative/world-roses.jpg"),
+  magnolia: withBasePath("/decorative/world-magnolia.jpg"),
+  cats: withBasePath("/decorative/world-cats.jpg"),
+  dogs: withBasePath("/decorative/world-dogs.jpg"),
+  hulk: withBasePath("/decorative/world-hulk.jpg"),
+  spiders: withBasePath("/decorative/world-spiders.jpg")
 };
 
 function SpiderHeroBackdrop() {

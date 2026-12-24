@@ -29,7 +29,8 @@
 /*.mov
 /*.avi
 
-# local audit artifacts, batch launchers & logs — keep published repo strictly clean
+# local development launchers, testing & media-processing scripts — keep local only
+scripts/*.py
 MEDIA_AUDIT_REPORT.md
 DUPLICATE_REVIEW.csv
 COMPONENTS_USED.md

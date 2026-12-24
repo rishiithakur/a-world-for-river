@@ -2,16 +2,20 @@
 
 import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
-import { Clock, Download, Film, Heart, Maximize2, Play, Sparkles } from "lucide-react";
+import { Clock, Download, Film, Heart, Lock, Maximize2, Play } from "lucide-react";
 import { earlierMemoriesContent } from "@/config/content";
 import { getEarlierMemoryPhotos, getFinalPortraitPhotos } from "@/config/photos";
 import { getArchiveVideos } from "@/config/videos";
 import type { RiverPhoto } from "@/types/photo";
 import type { RiverVideo } from "@/types/video";
-import { getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 import { AuthedImage } from "@/components/shared/AuthedImage";
 import { PhotoLightbox } from "@/components/shared/PhotoLightbox";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
+import {
+  ProtectedVideoPlayer,
+  ProtectedVideoPoster
+} from "@/components/shared/ProtectedVideoPlayer";
 
 interface EarlierMemoriesPageProps {
   onVideoPlayStateChange?: (isPlaying: boolean) => void;
@@ -148,17 +152,24 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                     <Maximize2 size={12} />
                     <span>Expand</span>
                   </button>
-                  <a
-                    href={getMediaUrl(photo.imageKey, "full", {
-                      download: true,
-                      filename: `${photo.id}.webp`
-                    })}
-                    download={`${photo.id}.webp`}
-                    className="inline-flex items-center gap-1 rounded-full border border-gold/55 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-burgundy transition hover:bg-burgundy hover:text-gold"
-                  >
-                    <Download size={12} />
-                    <span>Save</span>
-                  </a>
+                  {IS_STATIC_PREVIEW ? (
+                    <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-darkRose/75">
+                      <Lock size={11} />
+                      <span>Protected</span>
+                    </span>
+                  ) : (
+                    <a
+                      href={getMediaUrl(photo.imageKey, "full", {
+                        download: true,
+                        filename: `${photo.id}.webp`
+                      })}
+                      download={`${photo.id}.webp`}
+                      className="inline-flex items-center gap-1 rounded-full border border-gold/55 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-burgundy transition hover:bg-burgundy hover:text-gold"
+                    >
+                      <Download size={12} />
+                      <span>Save</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -182,13 +193,9 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
               <div className="mb-8 rounded-2xl border-2 border-gold/50 bg-black/45 p-4 sm:p-6">
                 <div className="grid items-center gap-6 lg:grid-cols-12">
                   <div className="flex justify-center rounded-xl border border-gold/35 bg-black p-1 lg:col-span-7">
-                    <video
+                    <ProtectedVideoPlayer
                       key={activeVideo.videoKey}
-                      controls
-                      preload="none"
-                      playsInline
-                      poster={getMediaUrl(activeVideo.videoKey, "video-poster")}
-                      src={getMediaUrl(activeVideo.videoKey, "video-web")}
+                      video={activeVideo}
                       onPlay={() => onVideoPlayStateChange?.(true)}
                       onPause={() => onVideoPlayStateChange?.(false)}
                       onEnded={() => onVideoPlayStateChange?.(false)}
@@ -207,17 +214,24 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                     <p className="font-cinematic text-lg text-blush/90">
                       {activeVideo.description}
                     </p>
-                    <a
-                      href={getMediaUrl(activeVideo.videoKey, "video-web", {
-                        download: true,
-                        filename: activeVideo.downloadFilename
-                      })}
-                      download={activeVideo.downloadFilename}
-                      className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-burgundy/80 px-5 py-2 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy"
-                    >
-                      <Download size={14} />
-                      <span>Download ({activeVideo.webSizeMb} MB)</span>
-                    </a>
+                    {IS_STATIC_PREVIEW ? (
+                      <span className="inline-flex items-center gap-2 rounded-full border border-gold/45 bg-burgundy/60 px-4 py-2 text-xs uppercase tracking-[0.16em] text-gold/80">
+                        <Lock size={13} />
+                        <span>Protected Stream (Server Only)</span>
+                      </span>
+                    ) : (
+                      <a
+                        href={getMediaUrl(activeVideo.videoKey, "video-web", {
+                          download: true,
+                          filename: activeVideo.downloadFilename
+                        })}
+                        download={activeVideo.downloadFilename}
+                        className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-burgundy/80 px-5 py-2 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy"
+                      >
+                        <Download size={14} />
+                        <span>Download ({activeVideo.webSizeMb} MB)</span>
+                      </a>
+                    )}
                   </div>
                 </div>
               </div>
@@ -241,11 +255,8 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                     }}
                     className="group relative flex h-44 cursor-pointer items-center justify-center overflow-hidden rounded-xl bg-black"
                   >
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={getMediaUrl(v.videoKey, "video-poster")}
-                      alt={v.title}
-                      loading="lazy"
+                    <ProtectedVideoPoster
+                      video={v}
                       className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                     />
                     <span className="absolute right-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] text-ivory">
@@ -269,17 +280,24 @@ export function EarlierMemoriesPage({ onVideoPlayStateChange }: EarlierMemoriesP
                       >
                         Play Above
                       </button>
-                      <a
-                        href={getMediaUrl(v.videoKey, "video-web", {
-                          download: true,
-                          filename: v.downloadFilename
-                        })}
-                        download={v.downloadFilename}
-                        className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.14em] text-burgundy hover:text-velvet"
-                      >
-                        <Download size={12} />
-                        <span>Download</span>
-                      </a>
+                      {IS_STATIC_PREVIEW ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-darkRose/75">
+                          <Lock size={11} />
+                          <span>Protected</span>
+                        </span>
+                      ) : (
+                        <a
+                          href={getMediaUrl(v.videoKey, "video-web", {
+                            download: true,
+                            filename: v.downloadFilename
+                          })}
+                          download={v.downloadFilename}
+                          className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.14em] text-burgundy hover:text-velvet"
+                        >
+                          <Download size={12} />
+                          <span>Download</span>
+                        </a>
+                      )}
                     </div>
                   </div>
                 </div>

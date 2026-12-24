@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Volume2, VolumeX } from "lucide-react";
 import { birthdayConfig } from "@/config/birthday";
+import { withBasePath } from "@/lib/media-url";
 
 interface MusicControlProps {
   /** Set true right after a user gesture (e.g. clicking "Enter") to satisfy autoplay policies. */
@@ -34,7 +35,7 @@ export function MusicControl({
 
   return (
     <>
-      <audio ref={audioRef} src={birthdayConfig.music.entranceTrack} loop muted={muted} />
+      <audio ref={audioRef} src={withBasePath(birthdayConfig.music.entranceTrack)} loop muted={muted} />
       <button
         type="button"
         onClick={() => {

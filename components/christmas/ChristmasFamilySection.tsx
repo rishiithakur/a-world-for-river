@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { Download, Gift, Heart, Pause, Play, Sparkles, TreePine } from "lucide-react";
+import { Download, Gift, Heart, Lock, Pause, Play, Sparkles, TreePine } from "lucide-react";
 import { christmasFamilyContent } from "@/config/content";
 import { generatedRiverVideos } from "@/config/generated-videos";
-import { getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { ProtectedVideoPlayer } from "@/components/shared/ProtectedVideoPlayer";
 
 interface ChristmasFamilySectionProps {
   onMediaPlayStateChange?: (isPlaying: boolean) => void;
@@ -96,26 +97,29 @@ export function ChristmasFamilySection({ onMediaPlayStateChange }: ChristmasFami
                       <h3 className="font-title text-xl text-ivory">{familyVideo.title}</h3>
                     </div>
                   </div>
-                  <a
-                    href={getMediaUrl(familyVideo.videoKey, "video-web", {
-                      download: true,
-                      filename: familyVideo.downloadFilename
-                    })}
-                    download={familyVideo.downloadFilename}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-burgundy/70 px-3.5 py-1.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
-                  >
-                    <Download size={13} />
-                    <span>Download Video</span>
-                  </a>
+                  {IS_STATIC_PREVIEW ? (
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/45 bg-burgundy/60 px-3.5 py-1.5 text-[11px] uppercase tracking-[0.16em] text-gold/85">
+                      <Lock size={12} />
+                      <span>Private Server Download Only</span>
+                    </span>
+                  ) : (
+                    <a
+                      href={getMediaUrl(familyVideo.videoKey, "video-web", {
+                        download: true,
+                        filename: familyVideo.downloadFilename
+                      })}
+                      download={familyVideo.downloadFilename}
+                      className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-burgundy/70 px-3.5 py-1.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
+                    >
+                      <Download size={13} />
+                      <span>Download Video</span>
+                    </a>
+                  )}
                 </div>
 
                 <div className="overflow-hidden rounded-xl border border-gold/35 bg-black">
-                  <video
-                    controls
-                    preload="none"
-                    playsInline
-                    poster={getMediaUrl(familyVideo.videoKey, "video-poster")}
-                    src={getMediaUrl(familyVideo.videoKey, "video-web")}
+                  <ProtectedVideoPlayer
+                    video={familyVideo}
                     onPlay={() => {
                       setPlayingFamilyVideo(true);
                       onMediaPlayStateChange?.(true);

@@ -9,6 +9,7 @@ import {
   Download,
   Film,
   Heart,
+  Lock,
   Pause,
   Play,
   Sparkles
@@ -16,8 +17,12 @@ import {
 import { birthdayVideosContent } from "@/config/content";
 import { getBirthdayCollectionVideos, getVideoSections } from "@/config/videos";
 import type { RiverVideo, VideoSection } from "@/types/video";
-import { getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
+import {
+  ProtectedVideoPlayer,
+  ProtectedVideoPoster
+} from "@/components/shared/ProtectedVideoPlayer";
 
 interface BirthdayVideosPageProps {
   onVideoPlayStateChange?: (isPlaying: boolean) => void;
@@ -124,14 +129,10 @@ export function BirthdayVideosPage({
             <div className="grid items-center gap-7 lg:grid-cols-12">
               <div className="lg:col-span-7">
                 <div className="relative flex justify-center overflow-hidden rounded-2xl border-2 border-gold/50 bg-black p-1 shadow-xl">
-                  <video
+                  <ProtectedVideoPlayer
                     key={activeVideo.videoKey}
                     ref={playerRef}
-                    controls
-                    preload="none"
-                    playsInline
-                    poster={getMediaUrl(activeVideo.videoKey, "video-poster")}
-                    src={getMediaUrl(activeVideo.videoKey, "video-web")}
+                    video={activeVideo}
                     onPlay={() => {
                       setIsPlaying(true);
                       onVideoPlayStateChange?.(true);
@@ -209,17 +210,24 @@ export function BirthdayVideosPage({
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <a
-                    href={getMediaUrl(activeVideo.videoKey, "video-web", {
-                      download: true,
-                      filename: activeVideo.downloadFilename
-                    })}
-                    download={activeVideo.downloadFilename}
-                    className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-gold/55 bg-burgundy/80 px-4 py-2.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
-                  >
-                    <Download size={14} />
-                    <span>Download Video ({activeVideo.webSizeMb} MB)</span>
-                  </a>
+                  {IS_STATIC_PREVIEW ? (
+                    <span className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-gold/45 bg-burgundy/60 px-4 py-2.5 text-xs uppercase tracking-[0.16em] text-gold/80">
+                      <Lock size={13} />
+                      <span>Download Disabled in Static Preview</span>
+                    </span>
+                  ) : (
+                    <a
+                      href={getMediaUrl(activeVideo.videoKey, "video-web", {
+                        download: true,
+                        filename: activeVideo.downloadFilename
+                      })}
+                      download={activeVideo.downloadFilename}
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-full border border-gold/55 bg-burgundy/80 px-4 py-2.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
+                    >
+                      <Download size={14} />
+                      <span>Download Video ({activeVideo.webSizeMb} MB)</span>
+                    </a>
+                  )}
                 </div>
               </div>
             </div>
@@ -288,11 +296,8 @@ export function BirthdayVideosPage({
                           }}
                           className="relative flex h-56 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-gold/40 bg-[#1a050c]"
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={getMediaUrl(video.videoKey, "video-poster")}
-                            alt={video.title}
-                            loading="lazy"
+                          <ProtectedVideoPoster
+                            video={video}
                             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
@@ -325,17 +330,24 @@ export function BirthdayVideosPage({
                               <span>{isSelected ? "Loaded Above" : "Watch Message"}</span>
                             </button>
 
-                            <a
-                              href={getMediaUrl(video.videoKey, "video-web", {
-                                download: true,
-                                filename: video.downloadFilename
-                              })}
-                              download={video.downloadFilename}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-gold/60 px-3.5 py-1.5 text-xs uppercase tracking-[0.16em] text-burgundy transition hover:bg-gold hover:text-burgundy"
-                            >
-                              <Download size={13} />
-                              <span>Download</span>
-                            </a>
+                            {IS_STATIC_PREVIEW ? (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-gold/45 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-darkRose/80">
+                                <Lock size={11} />
+                                <span>Protected</span>
+                              </span>
+                            ) : (
+                              <a
+                                href={getMediaUrl(video.videoKey, "video-web", {
+                                  download: true,
+                                  filename: video.downloadFilename
+                                })}
+                                download={video.downloadFilename}
+                                className="inline-flex items-center gap-1.5 rounded-full border border-gold/60 px-3.5 py-1.5 text-xs uppercase tracking-[0.16em] text-burgundy transition hover:bg-gold hover:text-burgundy"
+                              >
+                                <Download size={13} />
+                                <span>Download</span>
+                              </a>
+                            )}
                           </div>
                         </div>
                       </article>

@@ -16,6 +16,7 @@ import { HappyBirthday2026 } from "@/components/birthday2026/HappyBirthday2026";
 import { BirthdayVideosPage } from "@/components/videos/BirthdayVideosPage";
 import { EarlierMemoriesPage } from "@/components/memories-archive/EarlierMemoriesPage";
 import { MusicControl } from "@/components/shared/MusicControl";
+import { IS_STATIC_PREVIEW } from "@/lib/media-url";
 
 export type Stage =
   | "checking"
@@ -50,6 +51,10 @@ export function Experience() {
   const [videoPlaying, setVideoPlaying] = useState(false);
 
   useEffect(() => {
+    if (IS_STATIC_PREVIEW) {
+      setStage("locked");
+      return;
+    }
     let active = true;
     fetch("/api/session", { credentials: "include" })
       .then((r) => r.json())
@@ -91,7 +96,9 @@ export function Experience() {
   async function handleLogout() {
     setVideoPlaying(false);
     setMusicStarted(false);
-    await fetch("/api/session", { method: "DELETE", credentials: "include" }).catch(() => {});
+    if (!IS_STATIC_PREVIEW) {
+      await fetch("/api/session", { method: "DELETE", credentials: "include" }).catch(() => {});
+    }
     setStage("locked");
   }
 

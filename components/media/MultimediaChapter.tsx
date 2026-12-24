@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { Film, Mic } from "lucide-react";
 import { multimediaContent } from "@/config/content";
+import { IS_STATIC_PREVIEW } from "@/lib/media-url";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
 
 interface MediaAvailability {
@@ -27,6 +28,10 @@ export function MultimediaChapter({ onContinue }: { onContinue: () => void }) {
   const [checked, setChecked] = useState(false);
 
   useEffect(() => {
+    if (IS_STATIC_PREVIEW) {
+      setChecked(true);
+      return;
+    }
     let active = true;
     let revokedPoster: string | null = null;
 

@@ -1,7 +1,10 @@
+import { birthdayConfig } from "@/config/birthday";
 import { Experience } from "@/components/shared/Experience";
 
-// The slug itself was already validated by middleware.ts against ACCESS_SLUG.
-// This page just renders the client-side experience shell.
-export default function SecretPage() {
+export function generateStaticParams() {
+  return [{ slug: process.env.ACCESS_SLUG ?? birthdayConfig.localDevSlug }];
+}
+
+export default function SecretBirthdayPage() {
   return <Experience />;
 }

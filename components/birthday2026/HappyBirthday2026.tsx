@@ -8,6 +8,7 @@ import {
   Download,
   Film,
   Images,
+  Lock,
   Maximize2,
   Pause,
   Play,
@@ -18,7 +19,7 @@ import {
 import { happyBirthday2026Content } from "@/config/content";
 import { getBirthday2026Photos } from "@/config/photos";
 import type { RiverPhoto } from "@/types/photo";
-import { getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 import { AuthedImage } from "@/components/shared/AuthedImage";
 import { PhotoLightbox } from "@/components/shared/PhotoLightbox";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
@@ -190,17 +191,19 @@ export function HappyBirthday2026({
                     >
                       <ChevronRight size={16} />
                     </button>
-                    <a
-                      href={getMediaUrl(currentPhoto.imageKey, "full", {
-                        download: true,
-                        filename: `${currentPhoto.id}.webp`
-                      })}
-                      download={`${currentPhoto.id}.webp`}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-gold/45 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.16em] text-ivory/90 transition hover:bg-gold hover:text-burgundy"
-                    >
-                      <Download size={13} />
-                      <span className="hidden sm:inline">Save Photo</span>
-                    </a>
+                    {!IS_STATIC_PREVIEW && (
+                      <a
+                        href={getMediaUrl(currentPhoto.imageKey, "full", {
+                          download: true,
+                          filename: `${currentPhoto.id}.webp`
+                        })}
+                        download={`${currentPhoto.id}.webp`}
+                        className="inline-flex items-center gap-1.5 rounded-full border border-gold/45 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.16em] text-ivory/90 transition hover:bg-gold hover:text-burgundy"
+                      >
+                        <Download size={13} />
+                        <span className="hidden sm:inline">Save Photo</span>
+                      </a>
+                    )}
                   </div>
                 </div>
 
@@ -384,17 +387,24 @@ export function HappyBirthday2026({
                         >
                           View Full Size
                         </button>
-                        <a
-                          href={getMediaUrl(photo.imageKey, "full", {
-                            download: true,
-                            filename: `${photo.id}.webp`
-                          })}
-                          download={`${photo.id}.webp`}
-                          className="inline-flex items-center gap-1 rounded-full border border-gold/55 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-burgundy transition hover:bg-burgundy hover:text-gold"
-                        >
-                          <Download size={12} />
-                          <span>Save</span>
-                        </a>
+                        {IS_STATIC_PREVIEW ? (
+                          <span className="inline-flex items-center gap-1 text-[11px] uppercase tracking-[0.14em] text-darkRose/75">
+                            <Lock size={11} />
+                            <span>Protected</span>
+                          </span>
+                        ) : (
+                          <a
+                            href={getMediaUrl(photo.imageKey, "full", {
+                              download: true,
+                              filename: `${photo.id}.webp`
+                            })}
+                            download={`${photo.id}.webp`}
+                            className="inline-flex items-center gap-1 rounded-full border border-gold/55 px-2.5 py-1 text-[11px] uppercase tracking-[0.14em] text-burgundy transition hover:bg-burgundy hover:text-gold"
+                          >
+                            <Download size={12} />
+                            <span>Save</span>
+                          </a>
+                        )}
                       </div>
                     </div>
                   </motion.div>

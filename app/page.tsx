@@ -1,6 +1,10 @@
-// Middleware already blocks every path except the configured secret slug,
-// so in practice this component never renders. It exists only so `next build`
-// has a valid root route.
-export default function RootPage() {
+import { Experience } from "@/components/shared/Experience";
+
+export default function HomePage() {
+  if (process.env.NEXT_PUBLIC_STATIC_PREVIEW === "true") {
+    return <Experience />;
+  }
+  // In server-protected mode, middleware blocks `/` and reveals the site only
+  // on the configured secret slug.
   return null;
 }

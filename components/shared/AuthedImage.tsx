@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Heart, Lock } from "lucide-react";
 import type { MediaVariant } from "@/lib/storage/types";
-import { getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
 
 interface AuthedImageProps {
   imageKey: string;
@@ -55,7 +56,7 @@ export function AuthedImage({
   }, [lazy, inView]);
 
   useEffect(() => {
-    if (!inView) return;
+    if (IS_STATIC_PREVIEW || !inView) return;
     let cancelled = false;
     const urls: string[] = [];
 
@@ -97,6 +98,26 @@ export function AuthedImage({
       for (const u of urls) URL.revokeObjectURL(u);
     };
   }, [imageKey, variant, progressive, inView]);
+
+  if (IS_STATIC_PREVIEW) {
+    return (
+      <div
+        ref={containerRef}
+        aria-label={alt}
+        className={`flex flex-col items-center justify-center gap-2 rounded-lg border border-gold/30 bg-gradient-to-br from-[#3b0e20] via-[#591831] to-[#270815] p-4 text-center text-blush/90 ${className ?? ""}`}
+        style={style}
+      >
+        <div className="flex h-10 w-10 items-center justify-center rounded-full border border-gold/45 bg-burgundy/80 text-gold">
+          <Heart size={15} className="fill-rose/60 text-gold" />
+        </div>
+        <p className="line-clamp-2 font-title text-xs text-ivory sm:text-sm">{alt}</p>
+        <span className="inline-flex items-center gap-1 rounded-full border border-gold/35 bg-black/25 px-2.5 py-0.5 text-[10px] uppercase tracking-[0.16em] text-gold/85">
+          <Lock size={9} />
+          <span>Protected Photo · Private Server Only</span>
+        </span>
+      </div>
+    );
+  }
 
   if (failed) {
     return (
