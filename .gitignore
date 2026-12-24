@@ -1,0 +1,48 @@
+# dependencies
+/node_modules
+
+# next.js
+/.next/
+/out/
+/build
+
+# env & credentials — NEVER commit secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# personal photographs, videos, audio & local private media — NEVER commit these
+/private-media/*
+!/private-media/README.md
+/new videos/
+/birthday cele videos family gifts 2026 dec 25/
+/new birthday photos celebration and gifts/
+/2025 DEC BIRTHDAY AND OTHER MEMORIES OF 2026/
+/River birthday FINAL PHOTOS/
+/*.png
+/*.jpg
+/*.jpeg
+/*.webp
+/*.mp4
+/*.mov
+/*.avi
+
+# local audit artifacts, batch launchers & logs — keep published repo strictly clean
+MEDIA_AUDIT_REPORT.md
+DUPLICATE_REVIEW.csv
+COMPONENTS_USED.md
+start.bat
+stop.bat
+.river-server.pid
+*.log
+*.tmp
+
+# misc
+.DS_Store
+Thumbs.db
+npm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts

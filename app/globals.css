@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #481327;
+}
+
+.text-shadow-gold {
+  text-shadow: 0 0 28px rgba(201, 166, 107, 0.42), 0 2px 14px rgba(72, 19, 39, 0.75);
+}
+
+.text-shadow-rose {
+  text-shadow: 0 0 24px rgba(215, 154, 166, 0.35);
+}
+
+.garden-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(118, 34, 62, 0.32) 0%,
+    rgba(72, 19, 39, 0.85) 58%,
+    rgba(42, 9, 22, 0.98) 100%
+  );
+}
+
+.ivory-paper {
+  background: linear-gradient(165deg, #fff9f1 0%, #f7ede5 60%, #f3e4da 100%);
+}

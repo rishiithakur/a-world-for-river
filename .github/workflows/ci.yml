@@ -1,0 +1,46 @@
+name: CI Build & Privacy Audit
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Privacy audit (ensure no personal media or secrets in Git)
+        shell: bash
+        run: |
+          if git ls-files | grep -E '\.(mp4|mov|avi|mkv|webp|tiff|tif)$|(^|/)\.env(\.|$)' ; then
+            echo "ERROR: Private media or .env file detected in Git index!"
+            exit 1
+          fi
+          # Only non-sensitive decorative artwork under public/decorative/ may contain jpg
+          BAD_MEDIA=$(git ls-files | grep -E '\.(jpg|jpeg|png)$' | grep -v '^public/decorative/' || true)
+          if [ -n "$BAD_MEDIA" ]; then
+            echo "ERROR: Unexpected personal image tracked in Git:"
+            echo "$BAD_MEDIA"
+            exit 1
+          fi
+          echo "Privacy audit passed: zero personal media or secrets tracked."
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: TypeScript type check
+        run: npx tsc --noEmit
+
+      - name: Production Next.js build
+        run: npm run build
