@@ -11,9 +11,27 @@
   }
 }
 
-html {
+html,
+body {
   scroll-behavior: smooth;
   background-color: #481327;
+  overflow-x: clip;
+}
+
+/* Comfortable scaling for large TVs & wide displays while preserving zoom stability */
+@media (min-width: 1920px) {
+  html {
+    font-size: 18px;
+  }
+}
+
+/* Clear focus indicator for keyboard, tablet shortcuts, and Smart TV remotes */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #c9a66b;
+  outline-offset: 3px;
 }
 
 .text-shadow-gold {

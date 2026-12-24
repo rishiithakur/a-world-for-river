@@ -101,7 +101,7 @@ export function DreamsOfFuturePage() {
                             className="inline-flex items-center gap-2 rounded-full border border-gold/55 bg-burgundy/80 px-4 py-1.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
                           >
                             <Download size={13} />
-                            <span>Download Video ({linkedVideo.webSizeMb} MB)</span>
+                            <span>Download Video</span>
                           </a>
                         </div>
                       )}

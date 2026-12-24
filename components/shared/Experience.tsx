@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, MotionConfig } from "framer-motion";
 import { ArrowLeft, ChevronLeft, ChevronRight, FolderOpen, Lock, Menu, X } from "lucide-react";
 import { SecretDoor } from "@/components/entrance/SecretDoor";
 import { UniverseReveal } from "@/components/birthday/UniverseReveal";
@@ -11,6 +11,7 @@ import { HeartMemories } from "@/components/heart-collage/HeartMemories";
 import { JourneyTimeline } from "@/components/timeline/JourneyTimeline";
 import { InterestGrid } from "@/components/memories/InterestGrid";
 import { LoveLetter } from "@/components/letter/LoveLetter";
+import { PersonalHeartNotePage } from "@/components/letter/PersonalHeartNotePage";
 import { HeartbeatReveal } from "@/components/heartbeat/HeartbeatReveal";
 import { Finale } from "@/components/finale/Finale";
 import { HappyBirthday2026 } from "@/components/birthday2026/HappyBirthday2026";
@@ -25,7 +26,6 @@ import {
   DriveSessionProvider,
   useDriveSession
 } from "@/components/drive/DriveSessionProvider";
-import { MediaConnectBar } from "@/components/shared/MediaConnectBar";
 import { IS_STATIC_PREVIEW } from "@/lib/media-url";
 
 export type Stage =
@@ -48,6 +48,7 @@ export type Stage =
   | "christmas-family"
   | "letter"
   | "dreams"
+  | "personal-note"
   | "heartbeat"
   | "finale";
 
@@ -75,6 +76,7 @@ const PAGES: PageDef[] = [
   { id: "christmas-family", label: "Christmas & Family Love", group: "Videos & Letters" },
   { id: "letter", label: "Letters From My Heart", group: "Videos & Letters" },
   { id: "dreams", label: "Dreams of Our Future", group: "Forever" },
+  { id: "personal-note", label: "A Personal Note from My Heart", group: "Forever" },
   { id: "heartbeat", label: "Before the Final Surprise", group: "Forever" },
   { id: "finale", label: "One Last Message", group: "Forever" }
 ];
@@ -103,9 +105,11 @@ function resolveHashStage(): Stage | null {
 
 export function Experience() {
   return (
-    <DriveSessionProvider>
-      <ExperienceInner />
-    </DriveSessionProvider>
+    <MotionConfig reducedMotion="user">
+      <DriveSessionProvider>
+        <ExperienceInner />
+      </DriveSessionProvider>
+    </MotionConfig>
   );
 }
 
@@ -244,7 +248,7 @@ function ExperienceInner() {
             </div>
           )}
 
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6 2xl:max-w-[1440px]">
             <div className="flex items-center gap-2">
               {canGoBack && (
                 <button
@@ -306,7 +310,7 @@ function ExperienceInner() {
                   type="button"
                   onClick={handleLogout}
                   title="Sign out"
-                  className="inline-flex items-center gap-1 rounded-full border border-rose/40 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-blush/90 transition hover:border-gold hover:text-gold"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-rose/40 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-blush/90 transition hover:border-gold hover:text-gold"
                 >
                   <Lock size={12} />
                   <span className="hidden sm:inline">Lock</span>
@@ -319,13 +323,15 @@ function ExperienceInner() {
                       drive?.localConnected ? drive.disconnectLocalFolder() : drive?.connectLocalFolder()
                     }
                     disabled={drive?.connecting}
-                    title="Attach or detach local A WORLD FOR RIVER backup folder"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.12em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
+                    aria-label="Open memory photos"
+                    title="Open memory photos"
+                    className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border p-2 text-xs transition disabled:opacity-50 ${
+                      drive?.connected
+                        ? "border-gold bg-gold/25 text-gold"
+                        : "border-gold/45 bg-burgundy/80 text-gold/85 hover:border-gold hover:bg-gold hover:text-burgundy"
+                    }`}
                   >
-                    <FolderOpen size={12} />
-                    <span className="hidden sm:inline">
-                      {drive?.localConnected ? "Local Ready" : "Load Photos"}
-                    </span>
+                    <FolderOpen size={14} />
                   </button>
                   {drive?.hasOAuthConfig && (
                     <button
@@ -334,15 +340,12 @@ function ExperienceInner() {
                         drive.driveConnected ? drive.disconnectDrive() : drive.connectDrive()
                       }
                       disabled={drive.connecting}
-                      className="inline-flex items-center gap-1.5 rounded-full border border-gold/50 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.12em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
+                      aria-label="Open personal photo collection"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-gold/50 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.12em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
                     >
                       <Lock size={12} />
-                      <span className="hidden md:inline">
-                        {drive.connecting
-                          ? "Connecting..."
-                          : drive.driveConnected
-                            ? "Drive Connected"
-                            : "Drive"}
+                      <span className="hidden sm:inline">
+                        {drive.driveConnected ? "Memories Ready" : "Open Collection"}
                       </span>
                     </button>
                   )}
@@ -387,8 +390,6 @@ function ExperienceInner() {
           )}
         </header>
       )}
-
-      <MediaConnectBar />
 
       <AnimatePresence mode="wait">
         {stage === "checking" && (
@@ -457,6 +458,13 @@ function ExperienceInner() {
         )}
 
         {stage === "dreams" && <DreamsOfFuturePage key="dreams" />}
+
+        {stage === "personal-note" && (
+          <PersonalHeartNotePage
+            key="personal-note"
+            onContinue={() => navigateTo("heartbeat")}
+          />
+        )}
 
         {stage === "heartbeat" && (
           <HeartbeatReveal key="heartbeat" onContinue={() => navigateTo("finale")} />

@@ -62,7 +62,7 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
         if (blob) {
           setDriveVideoUrl(URL.createObjectURL(blob));
         } else {
-          setVideoError("This video is still uploading or not in the selected folder yet.");
+          setVideoError("This video memory is gently preparing.");
         }
       } catch {
         setVideoError("Unable to load this video right now.");

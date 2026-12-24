@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Cormorant_Garamond, Playfair_Display, Inter, Allura } from "next/font/google";
 import "./globals.css";
 
@@ -32,6 +32,12 @@ export const metadata: Metadata = {
   title: "RIVER — AN UNIVERSE MADE FOR YOU",
   description: "An enchanted rose garden written for River (Irmak), by Rishii.",
   robots: { index: false, follow: false, nocache: true }
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover"
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

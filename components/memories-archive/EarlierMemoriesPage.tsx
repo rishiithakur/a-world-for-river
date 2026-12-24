@@ -288,7 +288,7 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
                         className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-burgundy/80 px-5 py-2 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy"
                       >
                         <Download size={14} />
-                        <span>Download ({activeVideo.webSizeMb} MB)</span>
+                        <span>Download Video</span>
                       </a>
                     )}
                   </div>

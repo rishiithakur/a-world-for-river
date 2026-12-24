@@ -122,7 +122,7 @@ export function DriveSessionProvider({ children }: { children: React.ReactNode }
       setToken(accessToken);
       setDriveIndex(discovered);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Unable to connect Google Drive");
+      setError(e instanceof Error ? e.message : "Unable to open the birthday collection right now.");
       setToken(null);
       setDriveIndex(null);
     } finally {
@@ -155,9 +155,7 @@ export function DriveSessionProvider({ children }: { children: React.ReactNode }
       }
       const indexed = await indexLocalFileEntries(entries, topName);
       if (indexed.variantFiles.size === 0 && indexed.filenameFiles.size === 0) {
-        throw new Error(
-          "No birthday photos or videos were found in that folder. Please select 'A WORLD FOR RIVER' or 'private-media'."
-        );
+        throw new Error("Could not find River's photos and videos in that selection.");
       }
       setLocalIndex(indexed);
     } catch (e) {
@@ -176,9 +174,7 @@ export function DriveSessionProvider({ children }: { children: React.ReactNode }
         const { entries, folderName } = await readDirectoryPickerEntries(handle);
         const indexed = await indexLocalFileEntries(entries, folderName);
         if (indexed.variantFiles.size === 0 && indexed.filenameFiles.size === 0) {
-          throw new Error(
-            "No birthday photos or videos were found in that folder. Please select 'A WORLD FOR RIVER' or 'private-media'."
-          );
+          throw new Error("Could not find River's photos and videos in that selection.");
         }
         setLocalIndex(indexed);
         setConnecting(false);

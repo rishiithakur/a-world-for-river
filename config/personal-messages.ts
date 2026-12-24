@@ -102,3 +102,106 @@ export const recoveredWrittenMessages: RecoveredMessageSection[] = [
     highlight: "Seni seviyorum, Honey."
   }
 ];
+
+export interface PersonalHeartNoteSection {
+  heading?: string;
+  paragraphs: string[];
+}
+
+export const personalHeartNote = {
+  title: "A Personal Note from My Heart",
+  subtitle: "Something I want you to remember, River.",
+  salutation: "Hey River,",
+  sections: [
+    {
+      paragraphs: [
+        "Before anything else, I want you to know three things: **I love you deeply, I trust you completely, and I believe that you love me just as deeply.** I know you care about me, and I never want you to feel that I question your feelings or the place you have in my heart.",
+        "I know some of the videos you are going to watch might feel emotional. Some might make you smile, some might make you think, and some might reveal feelings that I have been carrying inside for a long time. I want you to understand something: those videos are not demands, complaints or expectations placed upon you. They are simply my feelings, expressed in the most honest way I could.",
+        "Sometimes, there are things that are difficult to explain through ordinary chats. Sometimes, even when you have a thousand things in your heart, you cannot find the right words. That's why I made this entire experience. I wanted you to see a side of me that perhaps I haven't always been able to express properly."
+      ]
+    },
+    {
+      heading: "My Trust in You",
+      paragraphs: [
+        "River, I trust you. And I want that trust to remain something beautiful between us, something we both protect with honesty, understanding and care.",
+        "I've chosen you for my life, and I don't see someone else taking your place. I'm not saying this to make you feel responsible for my happiness. I'm saying it because that's genuinely how I feel. When I imagine my future, you're the person I want beside me.",
+        "I don't mind proving my love a thousand times if that's what it takes. I don't mind making efforts, explaining myself, learning, improving or finding new ways to make you feel loved. Love isn't about keeping a count of who did more. It's about showing up for each other, even when things aren't always easy.",
+        "But sometimes, I do feel that I'm putting so much of myself into something and still struggling to see the closeness I wish we could share. It's not that I expect an immediate result or that I want you to change overnight. It's simply that sometimes I miss you, I miss our conversations, and I wish we had more moments together.",
+        "I hope you understand the difference."
+      ]
+    },
+    {
+      heading: "These Memories Are More Than Photographs",
+      paragraphs: [
+        "Whenever you feel that perhaps I don't love you as much as I used to, I want you to come back to this website.",
+        "Look at these photographs again. Watch these videos again. Read these messages again.",
+        "Not because I want you to measure my love through the number of things I've created, but because I want you to remember the feelings behind them.",
+        "This website is not just a collection of memories. It's a collection of emotions, thoughts, little details, unspoken feelings and moments that I couldn't fully represent through ordinary conversations.",
+        "I took time out of my days, collected things, arranged memories, recorded videos, wrote messages and brought everything together because I wanted to give you something that feels personal.",
+        "Some things might make you emotional. Some might make you laugh. Some might make you think about us. And that's okay. I want you to experience all of it in your own way.",
+        "I hope that someday, when we are finally together, you'll understand even more about the effort, patience and love that went into all these little things."
+      ]
+    },
+    {
+      heading: "I Know I'm Not Perfect",
+      paragraphs: [
+        "I know I have my imperfections. I make mistakes, sometimes I overthink, sometimes I struggle to express myself, and sometimes I don't communicate things in the best possible way.",
+        "There was also that incident I mentioned in one of my videos. It affected the way I express certain feelings, and perhaps I've become a little less expressive in some ways.",
+        "But please don't confuse a change in how I express love with a change in how much I love you.",
+        "My feelings haven't disappeared. My intentions haven't changed. I still care about your happiness, your comfort, your dreams and everything that matters to you.",
+        "Whenever something happens and I realise that I've hurt you, even unintentionally, I feel guilty. I keep thinking about what I could have done differently. I never want to be the reason you feel unwanted or unimportant.",
+        "I'm human, River. I'll make mistakes sometimes, but I also want to learn from them. I want to become a better partner, not just through promises but through my actions.",
+        "And I hope we can both have that understanding for each other."
+      ]
+    },
+    {
+      heading: "One Thing We Both Need: Time",
+      paragraphs: [
+        "There's something I genuinely want us to understand.",
+        "**Love needs time, attention and presence.**",
+        "I don't think we can truly understand each other if we only get to talk occasionally or exchange a few messages whenever we find a moment.",
+        "I want us to have those long conversations where we forget about the time. I want to know how your day went, what made you happy, what annoyed you, what you're thinking about, what you're planning and even the smallest, most ordinary things happening in your life.",
+        "I want to share those things with you too.",
+        "I want video calls, spontaneous conversations, silly jokes, serious discussions, little updates and those moments when neither of us has anything particularly important to say, but we still enjoy being together.",
+        "Distance is already difficult. We shouldn't let a lack of time make that distance feel even bigger.",
+        "I'm not asking you to be available every second. I understand that you have your own responsibilities, work, commitments and personal space. I respect that.",
+        "I simply want us to consciously make time for each other. Even small, consistent moments can mean so much when two people genuinely want to stay connected.",
+        "Because the more time we spend together, the more we understand each other's personalities, emotions, expectations and ways of expressing love.",
+        "I want us to keep discovering each other, even after all this time."
+      ]
+    },
+    {
+      heading: "I Want to Keep Choosing You",
+      paragraphs: [
+        "I don't know exactly what life has planned for us. I don't know how many challenges we'll face, how much patience we'll need or how long the distance will remain between us.",
+        "But I know what I want.",
+        "I want to keep choosing you.",
+        "I want to work towards the day when we don't have to calculate time zones just to find a moment to talk. When we can sit together, share our everyday lives, laugh about silly things and create memories without a screen between us.",
+        "I hope we get that opportunity someday. I genuinely look forward to meeting you, spending time with you and experiencing all those little things that we've only imagined until now.",
+        "And until that day comes, I want us to keep building our relationship with trust, honesty, patience and effort.",
+        "Please never feel that you have to be perfect for me. I don't need perfection. I need honesty, communication, understanding and two people who are willing to keep trying."
+      ]
+    },
+    {
+      heading: "One Last Thing, My River",
+      paragraphs: [
+        "I don't know what love has meant in every chapter of your life, or what kind of love you have experienced before.",
+        "But I want you to experience something genuine with me. Something where you feel safe to be yourself, where you can speak openly, where your feelings matter, where mistakes can be discussed and where both people continue to make an effort.",
+        "I don't want to love you only through beautiful words. I want to show it through the little things, the difficult days, the patience, the promises I keep and the future I hope we build together.",
+        "And if there's ever a moment when you wonder whether I still love you, remember this: **I'm still here, still choosing you, still believing in us and still wanting to make things work.**",
+        "You are not just someone I have memories with. You're someone I want to make many more memories with.",
+        "Thank you for being River. Thank you for the happiness you've brought into my life. And thank you for being someone I can love this deeply.",
+        "I hope this little world I've created reminds you of something that words sometimes fail to explain.",
+        "**I love you. I trust you. I believe in us. And I want us to keep growing together.**"
+      ]
+    }
+  ] as PersonalHeartNoteSection[],
+  closing: {
+    line1: "With all my love,",
+    line2: "Your Rishii",
+    turkish: "Seni seviyorum, honey.",
+    forever: "Forever yours,",
+    signed: "Your Rishii.",
+    affectionate: "YOUR CUPCAKE SWEET PIE CUTE PIE"
+  }
+};
