@@ -221,8 +221,8 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
                   </div>
                 </div>
 
-                {!IS_STATIC_PREVIEW && (
-                  <div className="flex flex-wrap items-center gap-2.5">
+                <div className="flex flex-wrap items-center gap-2.5">
+                  {!IS_STATIC_PREVIEW && (
                     <button
                       type="button"
                       onClick={toggleTheaterPlayPause}
@@ -231,25 +231,27 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
                       {isPlaying ? <Pause size={15} /> : <Play size={15} />}
                       <span>{isPlaying ? "Pause Video" : "Play Video"}</span>
                     </button>
+                  )}
 
-                    <button
-                      type="button"
-                      onClick={() => stepVideo(-1)}
-                      aria-label="Previous video"
-                      className="rounded-full border border-gold/50 bg-darkRose/70 p-2.5 text-gold transition hover:bg-gold hover:text-burgundy"
-                    >
-                      <ChevronLeft size={18} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => stepVideo(1)}
-                      aria-label="Next video"
-                      className="rounded-full border border-gold/50 bg-darkRose/70 p-2.5 text-gold transition hover:bg-gold hover:text-burgundy"
-                    >
-                      <ChevronRight size={18} />
-                    </button>
-                  </div>
-                )}
+                  <button
+                    type="button"
+                    onClick={() => stepVideo(-1)}
+                    aria-label="Previous video"
+                    className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-darkRose/70 px-3.5 py-2.5 text-xs uppercase tracking-[0.14em] text-gold transition hover:bg-gold hover:text-burgundy"
+                  >
+                    <ChevronLeft size={16} />
+                    <span>Prev</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => stepVideo(1)}
+                    aria-label="Next video"
+                    className="inline-flex items-center gap-1 rounded-full border border-gold/50 bg-darkRose/70 px-3.5 py-2.5 text-xs uppercase tracking-[0.14em] text-gold transition hover:bg-gold hover:text-burgundy"
+                  >
+                    <span>Next</span>
+                    <ChevronRight size={16} />
+                  </button>
+                </div>
 
                 {(!IS_STATIC_PREVIEW || hasDirectDriveMedia(activeVideo.videoKey)) && (
                   <a

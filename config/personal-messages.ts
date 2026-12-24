@@ -45,7 +45,7 @@ export const recoveredWrittenMessages: RecoveredMessageSection[] = [
     id: "good-morning-wishes",
     videoKey: "vid-msg-1",
     eyebrow: "Good Morning & Birthday Wishes",
-    title: "A Birthday Wish From My Heart",
+    title: "Happy Birthday Morning, My Love",
     paragraphs: [
       "Good morning to the most beautiful woman in my life — my everything and my soulmate. First of all, Happy Birthday my love.",
       "Ever since you came into my life, you have occupied a place in my heart that nobody else could ever take. You are not just someone I love — in my heart, you have become part of my family. I already imagine you as my life partner and the person I want beside me through every chapter of life.",
@@ -92,8 +92,8 @@ export const recoveredWrittenMessages: RecoveredMessageSection[] = [
   {
     id: "final-wish-note",
     videoKey: "vid-msg-6",
-    eyebrow: "Closing Birthday Blessing",
-    title: "One Last Birthday Wish, My Love",
+    eyebrow: "With Love & Family Blessings",
+    title: "A Birthday Wish From My Heart",
     paragraphs: [
       "Everything I have written today comes straight from my heart. I genuinely wish to see you happy, smiling, healthy, and successful.",
       "Happy birthday to the most beautiful girl in the world, with lots of love and birthday wishes from my entire family too.",

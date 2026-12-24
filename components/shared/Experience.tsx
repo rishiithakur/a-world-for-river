@@ -56,7 +56,7 @@ interface PageDef {
 }
 
 const PAGES: PageDef[] = [
-  { id: "home", label: "Happy Birthday Opening", group: "Opening" },
+  { id: "home", label: "Happy Birthday, River", group: "Opening" },
   { id: "before-you-begin", label: "Before You Begin", group: "Opening" },
   { id: "beginning", label: "25 December · How It Began", group: "Opening" },
   { id: "heart-memories", label: "The Heart of My Memories", group: "Opening" },
@@ -64,18 +64,18 @@ const PAGES: PageDef[] = [
   { id: "interests", label: "Everything I Love About You", group: "Heart & Memories" },
   { id: "thousand-names", label: "A Thousand Names, One Love", group: "Heart & Memories" },
   { id: "wishes", label: "Happy Birthday, My Love", group: "Heart & Memories" },
-  { id: "photos-2026", label: "A Collection of Photographs", group: "Heart & Memories" },
-  { id: "curated-portraits", label: "Little Gifts and Surprises", group: "Heart & Memories" },
+  { id: "photos-2026", label: "Birthday Photographs", group: "Heart & Memories" },
+  { id: "curated-portraits", label: "Portraits & Special Keepsakes", group: "Heart & Memories" },
   { id: "memories-2025", label: "Our 2025 Memories", group: "Heart & Memories" },
-  { id: "memories-early-2026", label: "Our 2026 Memories", group: "Heart & Memories" },
+  { id: "memories-early-2026", label: "Our Earlier 2026 Memories", group: "Heart & Memories" },
   { id: "video-messages", label: "Messages I Recorded for You", group: "Videos & Letters" },
   { id: "celebration-videos", label: "Our Special Videos", group: "Videos & Letters" },
   { id: "christmas-family", label: "Christmas & Family Love", group: "Videos & Letters" },
   { id: "letter", label: "Letters From My Heart", group: "Videos & Letters" },
   { id: "dreams", label: "Dreams of Our Future", group: "Forever" },
   { id: "personal-note", label: "A Personal Note from My Heart", group: "Forever" },
-  { id: "heartbeat", label: "Before the Final Surprise", group: "Forever" },
-  { id: "finale", label: "One Last Message", group: "Forever" }
+  { id: "heartbeat", label: "A Moment With You", group: "Forever" },
+  { id: "finale", label: "Forever Celebrating You", group: "Forever" }
 ];
 
 // Concise, single-line desktop quick bar links (prevents wrapping or overlapping brand)
@@ -472,7 +472,7 @@ function ExperienceInner() {
                   onClick={() => navigateTo("home")}
                   className="flex w-full items-center justify-center gap-2 rounded-full border border-gold/60 bg-gold/15 px-5 py-2.5 text-xs uppercase tracking-[0.16em] text-gold transition hover:bg-gold hover:text-burgundy sm:w-auto"
                 >
-                  <span>Return to Happy Birthday Opening</span>
+                  <span>Return to Happy Birthday, River</span>
                 </button>
               )}
             </div>

@@ -42,7 +42,7 @@ export const universeRevealContent = {
 };
 
 export const beginningContent = {
-  eyebrow: "Chapter Three · Where the Story Began",
+  eyebrow: "25 December · Where the Story Began",
   dayLine1:
     "On December 25, 2001, a quiet miracle arrived in this world — a little girl named Irmak whose warmth, beauty, and spirit would grow into someone truly extraordinary.",
   dayLine2:
@@ -50,7 +50,7 @@ export const beginningContent = {
 };
 
 export const heartMemoriesContent = {
-  eyebrow: "Chapter Four · Held Close",
+  eyebrow: "Held Close · A Memory Gallery",
   heading: "A Heart Full of Memories",
   intro:
     "Watch each real photograph find its place — one quiet heart built only once, just for you.",
@@ -58,8 +58,8 @@ export const heartMemoriesContent = {
 };
 
 export const timelineContent = {
-  eyebrow: "Chapter Five · Happy 25th Birthday, River",
-  heading: "25 Years of Light & Her Beautiful Journey",
+  eyebrow: "Happy 25th Birthday, River",
+  heading: "25 Years of Light & Your Beautiful Journey",
   milestoneBannerTitle: "Happy 25th Birthday, Beautiful!",
   milestoneBannerText:
     "You are 25 today, and I hope this new chapter of your life brings you incredible opportunities, happiness, success and everything you have been working so hard for. Keep growing, keep dreaming and keep becoming the woman you want to be. I hope your parents always have more and more reasons to feel proud of you. Be brave, even on difficult days. You are capable of achieving so much more than you realise.",
@@ -67,7 +67,7 @@ export const timelineContent = {
     {
       id: "childhood",
       label: "Early Wonder",
-      subtitle: "Where the brightest smile began",
+      subtitle: "Where your brightest smile began",
       description:
         "Even in your earliest photographs, there is that gentle warmth and quiet curiosity that still shines through today, Berry."
     },
@@ -81,21 +81,21 @@ export const timelineContent = {
     {
       id: "today",
       label: "Twenty-Five & Radiant",
-      subtitle: "The woman you have become",
+      subtitle: "The remarkable woman you are",
       description:
-        "Pure-hearted, hardworking, attractive, and unforgettable — every photograph captures a different shade of who you are, Honey."
+        "Pure-hearted, hardworking, radiant, and unforgettable — every portrait captures a different shade of who you are, Honey."
     }
   ],
   spotlightHeading: "Spotlight Memory Reel",
   spotlightSubtitle: "One moment at a time, framed in champagne gold.",
   polaroidHeading: "Golden Polaroid Wall",
-  polaroidSubtitle: "Every real portrait — click any frame for full-screen detail.",
-  keepsakeHeading: "Two Signature Keepsakes",
-  keepsakeSubtitle: "One 3D birthday tribute & one moonlit River & Rishii memory."
+  polaroidSubtitle: "Every treasured portrait — tap any frame for full-screen detail.",
+  keepsakeHeading: "Signature Birthday Keepsakes",
+  keepsakeSubtitle: "Bespoke floral and moonlit keepsakes created especially for your day."
 };
 
 export const worldOfRiverContent = {
-  eyebrow: "Chapter Six · Everything You Love (And One Thing You Don't!)",
+  eyebrow: "Everything You Love",
   heading: "The World of River",
   intro:
     "Tap each frame for a little surprise — including superheroes, blooms, fluffy friends, and one strictly banned party crasher.",
@@ -179,7 +179,7 @@ export const multimediaContent = {
 };
 
 export const heartbeatContent = {
-  eyebrow: "Chapter Eight · Twenty-Five Years Celebrated",
+  eyebrow: "Twenty-Five Years of Joy",
   preBeatLine: "Pause for a quiet moment... feel the celebration in every beat.",
   finalHeading: "HAPPY 25TH BIRTHDAY, MY RIVER.",
   turkishLine: "İyi ki doğdun, güzelim.",
@@ -195,7 +195,7 @@ export const turkishCardContent = {
 };
 
 export const letterContent = {
-  eyebrow: "Chapter Nine · From My Heart",
+  eyebrow: "Straight From My Heart",
   heading: "A Special Letter, Just for You, My River",
   envelopeLabel: "A Special Letter, Just for You, My River",
   envelopePrompt: "Tap to open the wax-sealed envelope",
@@ -226,9 +226,9 @@ export const letterContent = {
 };
 
 export const finaleContent = {
-  eyebrow: "Chapter Nine · The Grand Finale",
+  eyebrow: "Always Celebrating You",
   heading: "HAPPY BIRTHDAY, RIVER",
-  subheading: "Forever wishing you joy, courage, and light in your 25th year and beyond."
+  subheading: "Wishing you endless joy, light, love, and every happiness on your birthday and in every year ahead."
 };
 
 export const surpriseInteractionsContent = {
@@ -276,12 +276,12 @@ export const birthdayVideosContent = {
   eyebrow: "Recorded With All My Heart · Press Play Anytime",
   heading: "Birthday Videos & Personal Messages",
   subheading:
-    "Six heartfelt video letters recorded specially for you, together with tonight's celebration, birthday cake song, family wishes, and every gift prepared for you."
+    "Six heartfelt video letters recorded specially for you, together with your birthday celebration, birthday cake song, family wishes, and every gift prepared for you."
 };
 
 export const earlierMemoriesContent = {
-  eyebrow: "Our Story Before Tonight · 2025 & Earlier 2026",
+  eyebrow: "Through the Seasons · 2025 & Earlier 2026",
   heading: "Earlier Memories & Curated Portraits",
   subheading:
-    "Preserved separately from tonight's birthday — last December's celebration, handwritten notes, special keepsakes, and your Final Photos portrait collection."
+    "Preserved from earlier chapters — last December's celebration, handwritten notes, special keepsakes, and your curated portrait collection."
 };
