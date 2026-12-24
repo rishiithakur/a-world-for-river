@@ -29,7 +29,7 @@ const allura = Allura({
 });
 
 export const metadata: Metadata = {
-  title: "RIVER — AN UNIVERSE MADE FOR YOU",
+  title: "RIVER — A UNIVERSE MADE FOR YOU",
   description: "An enchanted rose garden written for River (Irmak), by Rishii.",
   robots: { index: false, follow: false, nocache: true }
 };

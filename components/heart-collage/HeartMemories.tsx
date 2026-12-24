@@ -60,13 +60,21 @@ export function HeartMemories({ onContinue }: { onContinue: () => void }) {
         </p>
 
         <div className="relative mx-auto mt-6 aspect-square w-[92vw] max-w-[360px] sm:max-w-xl md:max-w-2xl">
-          {/* Soft heart aura glow once complete */}
+          {/* Gentle golden heart center emblem when heart silhouette forms */}
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: complete ? 0.55 : 0.15 }}
-            transition={{ duration: 1.4 }}
-            className="pointer-events-none absolute inset-12 rounded-full bg-velvet/35 blur-3xl"
-          />
+            initial={{ opacity: 0, scale: 0.92 }}
+            animate={{ opacity: complete ? 0.95 : 0.45, scale: complete ? 1 : 0.96 }}
+            transition={{ duration: 1.2 }}
+            className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center px-16 text-center"
+          >
+            <div className="absolute h-44 w-44 rounded-full bg-velvet/35 blur-3xl" />
+            <p className="relative font-script text-3xl text-gold/90 sm:text-5xl">
+              My River
+            </p>
+            <p className="relative mt-1 text-[10px] uppercase tracking-[0.32em] text-blush/70 sm:text-xs">
+              25 December
+            </p>
+          </motion.div>
 
           {photos.map((photo, i) => {
             const point = layout[i];
@@ -84,8 +92,8 @@ export function HeartMemories({ onContinue }: { onContinue: () => void }) {
                     ? { opacity: 1, scale: point.scale, y: 0, rotate: point.rotation }
                     : { opacity: 0, scale: 0.25, y: 24 }
                 }
-                whileHover={isRevealed ? { scale: point.scale * 1.18, zIndex: 30 } : undefined}
-                transition={{ duration: 0.75, ease: "easeOut" }}
+                whileHover={isRevealed ? { scale: point.scale * 1.22, zIndex: 30, rotate: 0 } : undefined}
+                transition={{ duration: 0.65, ease: "easeOut" }}
                 className="absolute -translate-x-1/2 -translate-y-1/2 focus:outline-none"
                 style={{
                   left: `${point.x}%`,
@@ -100,7 +108,7 @@ export function HeartMemories({ onContinue }: { onContinue: () => void }) {
                   variant="thumb"
                   progressive={true}
                   lazy={false}
-                  className="h-full w-full rounded-xl border-2 border-gold/60 object-cover shadow-xl shadow-black/60"
+                  className="h-full w-full rounded-xl border-2 border-gold/65 object-cover object-top shadow-xl shadow-black/60"
                 />
               </motion.button>
             );

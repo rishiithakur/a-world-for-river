@@ -663,7 +663,7 @@ export const generatedRiverPhotos: RiverPhoto[] = [
     "category": "birthday-2026",
     "memoryGroup": "Cake & Candlelight",
     "year": 2026,
-    "caption": "Honoring your special day with roses, cake, and warm wishes.",
+    "caption": "Honouring your special day with roses, cake, and warm wishes.",
     "imageKey": "bday2026-005",
     "sequence": 105,
     "width": 1440,

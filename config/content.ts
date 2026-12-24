@@ -191,7 +191,7 @@ export const turkishCardContent = {
   eyebrow: "A Little Turkish Surprise",
   text: "İyi ki doğdun, güzelim. Seni çok seviyorum, canım. Umarım yeni yaşın sana mutluluk, sağlık, başarı ve kalbinin istediği her şeyi getirir. Her zaman gülümse, hayallerinin peşinden git ve ne kadar özel olduğunu asla unutma. İyi ki varsın, benim Strawberry'm. ❤️",
   meaning:
-    "Happy birthday, beautiful. I love you very much, my dear. May your new age bring happiness, health, success and everything your heart wishes for. Always smile, follow your dreams and never forget how special you are."
+    "Happy birthday, beautiful. I love you very much, my dear. May your new year bring you happiness, health, success, and everything your heart wishes for. Always smile, follow your dreams, and never forget how special you are."
 };
 
 export const letterContent = {
@@ -260,10 +260,10 @@ export const happyBirthday2026Content = {
 };
 
 export const christmasFamilyContent = {
-  badge: "Christmas Eve & 25 December · A Separate Holiday Note",
+  badge: "Merry Christmas & Happy Birthday · 25 December",
   heading: "Merry Christmas, River — & To Your Wonderful Family",
   subheading:
-    "Tomorrow brings two celebrations in one day: your birthday and Christmas. Everyone here sends all their warmth to you and everyone you love at home.",
+    "Today brings two celebrations in one day: your birthday and Christmas. Everyone here sends all their warmth to you and everyone you love at home.",
   paragraphs: [
     "To you, my dearest River, and to your entire family — Mama, Baba, and everyone gathered around your home this season: everyone in my family sends you their warmest love, endless blessings, and the happiest Christmas wishes from across the miles.",
     "Among everything life has ever given me, you are the best partner in my life. Thank you for your kindness, your patience, your laughter, and the quiet magic you bring simply by being who you are.",

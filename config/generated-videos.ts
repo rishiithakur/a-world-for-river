@@ -184,7 +184,7 @@ export const generatedRiverVideos: RiverVideo[] = [
     "title": "Our Moments Together \u2014 August 2025",
     "section": "Archive 2025 Memories",
     "shortLabel": "Aug 2025",
-    "description": "A favorite montage of our pictures and mirror selfies together from August 2025.",
+    "description": "A favourite montage of our pictures and mirror selfies together from August 2025.",
     "order": 12,
     "durationSeconds": 36.6,
     "width": 1080,
