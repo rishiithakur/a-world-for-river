@@ -20,19 +20,20 @@ export function getAllPhotoKeys(): Set<string> {
 
 export function getOpeningRevealPhotos() {
   return riverPhotos
-    .filter((p) => p.openingReveal)
-    .sort((a, b) => a.sequence - b.sequence);
+    .filter((p) => p.openingReveal || (p.assetKind === "photo" && p.id.startsWith("river-")))
+    .sort((a, b) => a.sequence - b.sequence)
+    .slice(0, 6);
 }
 
 export function getHeartSequencePhotos() {
   return riverPhotos
-    .filter((p) => p.heartSequence ?? p.useInHeart)
+    .filter((p) => (p.heartSequence || p.useInHeart) && p.assetKind === "photo" && !p.excludedFromShowcase)
     .sort((a, b) => a.sequence - b.sequence);
 }
 
 export function getTimelinePhotos() {
   return riverPhotos
-    .filter((p) => p.timeline)
+    .filter((p) => p.timeline || (p.assetKind === "photo" && p.id.startsWith("river-")))
     .sort((a, b) => a.sequence - b.sequence);
 }
 
@@ -44,12 +45,17 @@ export function getGalleryPhotos() {
 
 export function getFinalRevealPhotos() {
   return riverPhotos
-    .filter((p) => p.finalReveal ?? p.useInFinale)
+    .filter((p) => (p.finalReveal || p.useInFinale) && p.assetKind === "photo" && !p.excludedFromShowcase)
     .sort((a, b) => a.sequence - b.sequence);
 }
 
 export function getBirthdayCakePhoto() {
-  return riverPhotos.find((p) => p.isBirthdayCake) ?? null;
+  return (
+    riverPhotos.find((p) => p.isBirthdayCake) ??
+    riverPhotos.find((p) => p.id === "bday2026-001") ??
+    riverPhotos.find((p) => p.category === "birthday-2026") ??
+    null
+  );
 }
 
 export function getPhotosByCategory(category: RiverPhoto["category"]) {

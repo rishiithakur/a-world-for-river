@@ -27,11 +27,11 @@ export function getDirectDriveImageUrl(key: string, variant: MediaVariant = "med
   if (!fileId) return null;
   const widthMap: Record<string, number> = {
     thumb: 420,
-    medium: 1200,
-    full: 2048,
-    original: 3000
+    medium: 1080,
+    full: 1600,
+    original: 2400
   };
-  const width = widthMap[variant] ?? 1200;
+  const width = widthMap[variant] ?? 1080;
   return `https://lh3.googleusercontent.com/d/${encodeURIComponent(fileId)}=w${width}`;
 }
 

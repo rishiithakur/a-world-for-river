@@ -83,7 +83,15 @@ export const drivePhotoFileIds: Record<string, string> = {
   "river-016": "1jcDridU-Ndl8Q3w4UzhU4VBg0IoTfLrp",
   "river-017": "119Bg1l4FAzvvYJC6IbslEToV2ArJf_BM",
   "river-018": "1y2M9cLwpArD2M8bCGzcVsgEIRnitKjAB",
-  "river-025": "1YjyI_TUN3elRBC0AG3BGtl6ywsz37WwI"
+  "river-019": "1b5v5bpcrraHrOXyKqBaaIdFiq1XvTJQv",
+  "river-021": "1dGBvJvgxfDvUA5qyLMF-LB2tkRzJK00Q",
+  "river-022": "1X5BWr4BVcGSbi3AFl-DgbkBeBIP_hBjc",
+  "river-023": "1j97VB5k9X8-pk_zkEI1EC_S6GiwHgyhu",
+  "river-025": "1YjyI_TUN3elRBC0AG3BGtl6ywsz37WwI",
+  "river-026": "1SwqkRBF6hZE3ir6qS8lbNtOe9gheYIry",
+  "river-036": "1p2kcec27contt_JpXatun7iVoHW5gDVI",
+  "river-038": "1lS82tSl4DUth0JxSw_KFmvcA1ynxQ0B2",
+  "river-040": "1hb4qBudMNKhlcOJLFrF6rcIlk85L8tyW"
 };
 
 export const driveVideoFileIds: Record<string, string> = {

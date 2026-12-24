@@ -31,7 +31,6 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
     const [drivePosterUrl, setDrivePosterUrl] = useState<string | null>(null);
     const [loadingVideo, setLoadingVideo] = useState(false);
     const [videoError, setVideoError] = useState<string | null>(null);
-    const [useIframeFallback, setUseIframeFallback] = useState(false);
 
     const directStreamUrl = getDirectDriveVideoStreamUrl(video.videoKey);
     const directPosterUrl = getDirectDriveVideoPosterUrl(video.videoKey);
@@ -44,7 +43,6 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
       });
       setDrivePosterUrl(null);
       setVideoError(null);
-      setUseIframeFallback(false);
       if (!drive?.connected) return;
       let cancelled = false;
       const urls: string[] = [];
@@ -139,9 +137,10 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
     }
 
     if (IS_STATIC_PREVIEW) {
-      if (useIframeFallback && directPreviewUrl) {
+      if (directPreviewUrl) {
         return (
           <iframe
+            key={video.videoKey}
             src={directPreviewUrl}
             title={video.title}
             allow="autoplay; fullscreen"
@@ -164,9 +163,6 @@ export const ProtectedVideoPlayer = forwardRef<HTMLVideoElement, ProtectedVideoP
             onPlay={onPlay}
             onPause={onPause}
             onEnded={onEnded}
-            onError={() => {
-              if (directPreviewUrl) setUseIframeFallback(true);
-            }}
             className={className}
           />
         );
@@ -246,7 +242,6 @@ export function ProtectedVideoPoster({ video, className }: ProtectedVideoPosterP
         <img
           src={resolvedPoster}
           alt={video.title}
-          loading="lazy"
           referrerPolicy="no-referrer"
           onError={() => setPosterFailed(true)}
           className={className}

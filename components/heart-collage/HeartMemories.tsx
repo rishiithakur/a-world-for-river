@@ -21,7 +21,7 @@ export function HeartMemories({ onContinue }: { onContinue: () => void }) {
   const layout = useMemo(() => generateHeartLayout(photos.length), [photos.length]);
   const tileSize = useMemo(() => getHeartTileSizePercent(photos.length), [photos.length]);
 
-  const [revealedCount, setRevealedCount] = useState(0);
+  const [revealedCount, setRevealedCount] = useState(() => Math.min(6, photos.length));
   const [paused, setPaused] = useState(false);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
 
@@ -29,8 +29,7 @@ export function HeartMemories({ onContinue }: { onContinue: () => void }) {
 
   useEffect(() => {
     if (complete || paused || lightboxIdx !== null) return;
-    const delay = revealedCount === 0 ? 550 : 950;
-    const timer = setTimeout(() => setRevealedCount((c) => Math.min(c + 1, photos.length)), delay);
+    const timer = setTimeout(() => setRevealedCount((c) => Math.min(c + 1, photos.length)), 450);
     return () => clearTimeout(timer);
   }, [revealedCount, paused, lightboxIdx, photos.length, complete]);
 
