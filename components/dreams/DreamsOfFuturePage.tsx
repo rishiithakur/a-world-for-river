@@ -4,7 +4,7 @@ import { motion } from "framer-motion";
 import { Download, Heart, Sparkles } from "lucide-react";
 import { recoveredWrittenMessages } from "@/config/personal-messages";
 import { getAllVideos } from "@/config/videos";
-import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl, hasDirectDriveMedia } from "@/lib/media-url";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
 import { FloralFrameAccent } from "@/components/floral/FloralFrameAccent";
 import { ProtectedVideoPlayer } from "@/components/shared/ProtectedVideoPlayer";
@@ -90,7 +90,7 @@ export function DreamsOfFuturePage() {
                           className="max-h-[380px] w-auto max-w-full rounded-xl object-contain"
                         />
                       </div>
-                      {!IS_STATIC_PREVIEW && (
+                      {(!IS_STATIC_PREVIEW || hasDirectDriveMedia(linkedVideo.videoKey)) && (
                         <div className="text-center">
                           <a
                             href={getMediaUrl(linkedVideo.videoKey, "video-web", {
@@ -98,6 +98,7 @@ export function DreamsOfFuturePage() {
                               filename: linkedVideo.downloadFilename
                             })}
                             download={linkedVideo.downloadFilename}
+                            rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 rounded-full border border-gold/55 bg-burgundy/80 px-4 py-1.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
                           >
                             <Download size={13} />

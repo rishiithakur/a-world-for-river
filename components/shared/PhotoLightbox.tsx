@@ -4,7 +4,12 @@ import { useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Download, X } from "lucide-react";
 import type { RiverPhoto } from "@/types/photo";
-import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import {
+  IS_STATIC_PREVIEW,
+  getDirectDriveImageUrl,
+  getMediaUrl,
+  hasDirectDriveMedia
+} from "@/lib/media-url";
 import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 import { AuthedImage } from "@/components/shared/AuthedImage";
 
@@ -24,10 +29,20 @@ export function PhotoLightbox({ photos, activeIndex, onClose, onChangeIndex }: P
   const isOpen = activeIndex !== null && activeIndex >= 0 && activeIndex < photos.length;
   const activePhoto = isOpen ? photos[activeIndex] : null;
 
-  async function handleDriveSingleDownload(e: React.MouseEvent) {
+  async function handleStaticSingleDownload(e: React.MouseEvent) {
     e.stopPropagation();
-    if (!activePhoto || !drive?.connected) return;
-    const blob = await drive.fetchDriveMediaBlob(activePhoto.imageKey, "full");
+    if (!activePhoto) return;
+    let blob: Blob | null = null;
+    if (drive?.connected) {
+      blob = await drive.fetchDriveMediaBlob(activePhoto.imageKey, "full");
+    }
+    if (!blob) {
+      const direct = getDirectDriveImageUrl(activePhoto.imageKey, "original");
+      if (!direct) return;
+      const res = await fetch(direct, { referrerPolicy: "no-referrer" });
+      if (!res.ok) return;
+      blob = await res.blob();
+    }
     if (!blob) return;
     const u = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -143,10 +158,10 @@ export function PhotoLightbox({ photos, activeIndex, onClose, onChangeIndex }: P
                   <Download size={13} />
                   <span>Download Photograph</span>
                 </a>
-              ) : drive?.connected ? (
+              ) : drive?.connected || hasDirectDriveMedia(activePhoto.imageKey) ? (
                 <button
                   type="button"
-                  onClick={handleDriveSingleDownload}
+                  onClick={handleStaticSingleDownload}
                   className="mt-3 inline-flex items-center gap-2 rounded-full border border-gold/65 bg-burgundy/90 px-4 py-1.5 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy"
                 >
                   <Download size={13} />

@@ -7,7 +7,7 @@ import { getEarlierMemoryPhotos } from "@/config/photos";
 import { getArchiveVideos } from "@/config/videos";
 import type { RiverPhoto } from "@/types/photo";
 import type { RiverVideo } from "@/types/video";
-import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl, hasDirectDriveMedia } from "@/lib/media-url";
 import { AuthedImage } from "@/components/shared/AuthedImage";
 import { PhotoLightbox } from "@/components/shared/PhotoLightbox";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
@@ -56,7 +56,11 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
   const [activeVideo, setActiveVideo] = useState<RiverVideo | null>(archiveVideos[0] ?? null);
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const drive = useDriveSession();
-  const canDownload = !IS_STATIC_PREVIEW || Boolean(drive?.connected);
+  const canDownload =
+    !IS_STATIC_PREVIEW ||
+    Boolean(drive?.connected) ||
+    archivePhotos.some((p) => hasDirectDriveMedia(p.imageKey)) ||
+    archiveVideos.some((v) => hasDirectDriveMedia(v.videoKey));
   const { state: dlState, startQueue, cancel: cancelDl, dismiss: dismissDl } = useSequentialDownload();
 
   const filteredPhotos = useMemo(() => {
@@ -212,7 +216,7 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
                     <Maximize2 size={12} />
                     <span>Full Screen</span>
                   </button>
-                  {!IS_STATIC_PREVIEW && (
+                  {!IS_STATIC_PREVIEW ? (
                     <a
                       href={getMediaUrl(photo.imageKey, "full", {
                         download: true,
@@ -224,7 +228,30 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
                       <Download size={12} />
                       <span>Download</span>
                     </a>
-                  )}
+                  ) : hasDirectDriveMedia(photo.imageKey) || drive?.connected ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        startQueue([
+                          {
+                            id: photo.id,
+                            mediaKey: photo.imageKey,
+                            variant: "full",
+                            url: getMediaUrl(photo.imageKey, "full", {
+                              download: true,
+                              filename: `${photo.id}.webp`
+                            }),
+                            filename: `${photo.id}.webp`,
+                            label: photo.title
+                          }
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 rounded-full border border-gold/55 px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-burgundy transition hover:bg-burgundy hover:text-gold"
+                    >
+                      <Download size={12} />
+                      <span>Download</span>
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </motion.div>
@@ -278,13 +305,14 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
                     </span>
                     <h3 className="font-title text-2xl text-ivory">{activeVideo.title}</h3>
                     <p className="font-cinematic text-lg text-blush/90">{activeVideo.description}</p>
-                    {!IS_STATIC_PREVIEW && (
+                    {(!IS_STATIC_PREVIEW || hasDirectDriveMedia(activeVideo.videoKey)) && (
                       <a
                         href={getMediaUrl(activeVideo.videoKey, "video-web", {
                           download: true,
                           filename: activeVideo.downloadFilename
                         })}
                         download={activeVideo.downloadFilename}
+                        rel="noopener noreferrer"
                         className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-burgundy/80 px-5 py-2 text-xs uppercase tracking-[0.2em] text-gold transition hover:bg-gold hover:text-burgundy"
                       >
                         <Download size={14} />
@@ -336,13 +364,14 @@ export function EarlierMemoriesPage({ era }: EarlierMemoriesPageProps) {
                       >
                         Play Above
                       </button>
-                      {!IS_STATIC_PREVIEW && (
+                      {(!IS_STATIC_PREVIEW || hasDirectDriveMedia(v.videoKey)) && (
                         <a
                           href={getMediaUrl(v.videoKey, "video-web", {
                             download: true,
                             filename: v.downloadFilename
                           })}
                           download={v.downloadFilename}
+                          rel="noopener noreferrer"
                           className="inline-flex items-center gap-1 text-xs uppercase tracking-[0.14em] text-burgundy hover:text-velvet"
                         >
                           <Download size={12} />

@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Download, Gift, Heart, Pause, Play, Sparkles, TreePine } from "lucide-react";
 import { christmasFamilyContent } from "@/config/content";
 import { generatedRiverVideos } from "@/config/generated-videos";
-import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl, hasDirectDriveMedia } from "@/lib/media-url";
 import { ProtectedVideoPlayer } from "@/components/shared/ProtectedVideoPlayer";
 import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 
@@ -106,13 +106,14 @@ export function ChristmasFamilySection() {
                       <h2 className="font-title text-xl text-ivory">{familyVideo.title}</h2>
                     </div>
                   </div>
-                  {!IS_STATIC_PREVIEW ? (
+                  {(!IS_STATIC_PREVIEW || hasDirectDriveMedia(familyVideo.videoKey)) ? (
                     <a
                       href={getMediaUrl(familyVideo.videoKey, "video-web", {
                         download: true,
                         filename: familyVideo.downloadFilename
                       })}
                       download={familyVideo.downloadFilename}
+                      rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-burgundy/70 px-3.5 py-1.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
                     >
                       <Download size={13} />

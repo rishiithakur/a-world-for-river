@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Heart } from "lucide-react";
 import type { MediaVariant } from "@/lib/storage/types";
-import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getDirectDriveImageUrl, getMediaUrl } from "@/lib/media-url";
 import { useDriveSession } from "@/components/drive/DriveSessionProvider";
 
 interface AuthedImageProps {
@@ -17,9 +17,8 @@ interface AuthedImageProps {
 }
 
 /**
- * Fetches cookie-authenticated photographs from `/api/media` via progressive tiers
- * (`thumb` -> `medium`/`full`). In static mode without backend media, displays a clean
- * illustrated memory frame with zero broken requests or technical notices.
+ * Displays River's photographs seamlessly across both authenticated `/api/media` server mode
+ * and static GitHub Pages mode (resolving directly via Drive CDN image URLs when OAuth is unset).
  */
 export function AuthedImage({
   imageKey,
@@ -50,15 +49,29 @@ export function AuthedImage({
           observer.disconnect();
         }
       },
-      { rootMargin: "240px" }
+      { rootMargin: "280px" }
     );
     observer.observe(node);
     return () => observer.disconnect();
   }, [lazy, inView]);
 
+  const directDriveUrl = getDirectDriveImageUrl(imageKey, variant);
+
   useEffect(() => {
-    const canReadDrive = Boolean(drive?.connected);
-    if ((IS_STATIC_PREVIEW && !canReadDrive) || !inView) return;
+    const canReadOAuthOrLocal = Boolean(drive?.connected);
+    if (!inView) return;
+
+    // Static GitHub Pages without manual OAuth/local session -> render direct Drive image immediately
+    if (IS_STATIC_PREVIEW && !canReadOAuthOrLocal) {
+      setFailed(false);
+      if (directDriveUrl) {
+        setSrc(directDriveUrl);
+      } else {
+        setSrc(null);
+      }
+      return;
+    }
+
     let cancelled = false;
     const urls: string[] = [];
 
@@ -67,9 +80,13 @@ export function AuthedImage({
       variant === "medium" && isHighDensity ? "full" : variant;
 
     const loadVariant = async (v: MediaVariant): Promise<string> => {
-      if (canReadDrive && drive) {
+      if (canReadOAuthOrLocal && drive) {
         const blob = await drive.fetchDriveMediaBlob(imageKey, v);
-        if (!blob) throw new Error("Drive file not indexed");
+        if (!blob) {
+          const direct = getDirectDriveImageUrl(imageKey, v);
+          if (direct) return direct;
+          throw new Error("Media unavailable");
+        }
         const url = URL.createObjectURL(blob);
         urls.push(url);
         return url;
@@ -96,7 +113,13 @@ export function AuthedImage({
         const hiUrl = await loadVariant(targetVariant);
         if (!cancelled) setSrc(hiUrl);
       } catch {
-        if (!cancelled) setFailed(true);
+        if (!cancelled) {
+          if (directDriveUrl) {
+            setSrc(directDriveUrl);
+          } else {
+            setFailed(true);
+          }
+        }
       }
     }
 
@@ -106,9 +129,9 @@ export function AuthedImage({
       cancelled = true;
       for (const u of urls) URL.revokeObjectURL(u);
     };
-  }, [imageKey, variant, progressive, inView, drive]);
+  }, [imageKey, variant, progressive, inView, drive, directDriveUrl]);
 
-  if (IS_STATIC_PREVIEW && !drive?.connected) {
+  if (IS_STATIC_PREVIEW && !drive?.connected && !directDriveUrl) {
     const compact = variant === "thumb";
     return (
       <div
@@ -147,6 +170,22 @@ export function AuthedImage({
     return <div ref={containerRef} className={`animate-pulse bg-blush/15 ${className ?? ""}`} style={style} />;
   }
 
-  // eslint-disable-next-line @next/next/no-img-element
-  return <img src={src} alt={alt} className={className} style={style} draggable={false} />;
+  return (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      referrerPolicy="no-referrer"
+      onError={() => {
+        if (directDriveUrl && src !== directDriveUrl) {
+          setSrc(directDriveUrl);
+        } else {
+          setFailed(true);
+        }
+      }}
+      className={className}
+      style={style}
+      draggable={false}
+    />
+  );
 }

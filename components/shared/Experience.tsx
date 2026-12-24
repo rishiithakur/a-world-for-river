@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, MotionConfig } from "framer-motion";
-import { ArrowLeft, ChevronLeft, ChevronRight, FolderOpen, Lock, Menu, X } from "lucide-react";
+import { ArrowLeft, ChevronLeft, ChevronRight, Lock, Menu, X } from "lucide-react";
 import { SecretDoor } from "@/components/entrance/SecretDoor";
 import { UniverseReveal } from "@/components/birthday/UniverseReveal";
 import { BeforeYouBeginPage } from "@/components/birthday/BeforeYouBeginPage";
@@ -22,10 +22,7 @@ import { BirthdayWishesPage } from "@/components/wishes/BirthdayWishesPage";
 import { CuratedPortraitsPage } from "@/components/curated/CuratedPortraitsPage";
 import { ThousandNamesPage } from "@/components/names/ThousandNamesPage";
 import { DreamsOfFuturePage } from "@/components/dreams/DreamsOfFuturePage";
-import {
-  DriveSessionProvider,
-  useDriveSession
-} from "@/components/drive/DriveSessionProvider";
+import { DriveSessionProvider } from "@/components/drive/DriveSessionProvider";
 import { IS_STATIC_PREVIEW } from "@/lib/media-url";
 
 export type Stage =
@@ -81,15 +78,16 @@ const PAGES: PageDef[] = [
   { id: "finale", label: "One Last Message", group: "Forever" }
 ];
 
-// Concise, non-overlapping desktop quick bar links
-const QUICK_NAV_IDS: PageDef["id"][] = [
-  "home",
-  "before-you-begin",
-  "heart-memories",
-  "thousand-names",
-  "photos-2026",
-  "video-messages",
-  "letter"
+// Concise, single-line desktop quick bar links (prevents wrapping or overlapping brand)
+const QUICK_NAV_ITEMS: Array<{ id: PageDef["id"]; label: string }> = [
+  { id: "home", label: "Home" },
+  { id: "before-you-begin", label: "Begin" },
+  { id: "heart-memories", label: "Heart" },
+  { id: "thousand-names", label: "Names" },
+  { id: "photos-2026", label: "Photos" },
+  { id: "video-messages", label: "Videos" },
+  { id: "personal-note", label: "My Note" },
+  { id: "letter", label: "Letter" }
 ];
 
 const STATIC_UNLOCK_SESSION_KEY = "river_static_unlocked";
@@ -117,7 +115,6 @@ function ExperienceInner() {
   const [stage, setStage] = useState<Stage>("checking");
   const [historyStack, setHistoryStack] = useState<Stage[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const drive = useDriveSession();
 
   useEffect(() => {
     const hashStage = resolveHashStage();
@@ -248,14 +245,14 @@ function ExperienceInner() {
             </div>
           )}
 
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6 2xl:max-w-[1440px]">
-            <div className="flex items-center gap-2">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-3 py-2.5 sm:px-6 2xl:max-w-[1440px]">
+            <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
               {canGoBack && (
                 <button
                   type="button"
                   onClick={handleGoBack}
                   aria-label="Go back to previous page"
-                  className="inline-flex items-center gap-1 rounded-full border border-gold/45 bg-darkRose/60 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-gold transition hover:bg-gold hover:text-burgundy"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-gold/45 bg-darkRose/60 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-gold transition hover:bg-gold hover:text-burgundy"
                 >
                   <ArrowLeft size={13} />
                   <span>Back</span>
@@ -265,91 +262,54 @@ function ExperienceInner() {
               <button
                 type="button"
                 onClick={() => navigateTo("home")}
-                className="shrink-0 font-script text-2xl text-gold transition hover:text-ivory sm:text-3xl"
+                className="shrink-0 whitespace-nowrap pr-2 font-script text-2xl leading-none text-gold transition hover:text-ivory sm:text-3xl"
               >
                 For River
               </button>
             </div>
 
-            <nav aria-label="Primary pages" className="hidden items-center gap-1.5 xl:flex">
-              {QUICK_NAV_IDS.map((pid) => {
-                const def = PAGES.find((p) => p.id === pid);
-                if (!def) return null;
-                const active = stage === pid;
+            <nav aria-label="Primary pages" className="hidden min-w-0 flex-1 items-center justify-center gap-1.5 xl:flex">
+              {QUICK_NAV_ITEMS.map((item) => {
+                const active = stage === item.id;
                 return (
                   <button
-                    key={pid}
+                    key={item.id}
                     type="button"
-                    onClick={() => navigateTo(pid)}
-                    className={`rounded-full border px-3 py-1 text-[11px] uppercase tracking-[0.12em] transition ${
+                    onClick={() => navigateTo(item.id)}
+                    className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1.5 text-[11px] uppercase tracking-[0.12em] transition ${
                       active
                         ? "border-gold bg-gold font-medium text-burgundy"
                         : "border-gold/30 bg-darkRose/40 text-ivory/90 hover:border-gold"
                     }`}
                   >
-                    {def.label}
+                    {item.label}
                   </button>
                 );
               })}
             </nav>
 
-            <div className="flex items-center gap-2">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((v) => !v)}
                 aria-expanded={mobileMenuOpen}
                 aria-label="Open all pages"
-                className="inline-flex items-center gap-1.5 rounded-full border border-gold/55 bg-darkRose/70 px-3.5 py-1.5 text-xs uppercase tracking-[0.16em] text-gold transition hover:bg-gold hover:text-burgundy"
+                className="inline-flex min-h-[36px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-gold/55 bg-darkRose/70 px-3.5 py-1.5 text-xs uppercase tracking-[0.14em] text-gold transition hover:bg-gold hover:text-burgundy"
               >
                 {mobileMenuOpen ? <X size={14} /> : <Menu size={14} />}
                 <span>All Pages ({PAGES.length})</span>
               </button>
 
-              {!IS_STATIC_PREVIEW ? (
+              {!IS_STATIC_PREVIEW && (
                 <button
                   type="button"
                   onClick={handleLogout}
                   title="Sign out"
-                  className="inline-flex min-h-[36px] items-center gap-1 rounded-full border border-rose/40 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-blush/90 transition hover:border-gold hover:text-gold"
+                  className="inline-flex min-h-[36px] shrink-0 items-center gap-1 whitespace-nowrap rounded-full border border-rose/40 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.14em] text-blush/90 transition hover:border-gold hover:text-gold"
                 >
                   <Lock size={12} />
                   <span className="hidden sm:inline">Lock</span>
                 </button>
-              ) : (
-                <div className="flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      drive?.localConnected ? drive.disconnectLocalFolder() : drive?.connectLocalFolder()
-                    }
-                    disabled={drive?.connecting}
-                    aria-label="Open memory photos"
-                    title="Open memory photos"
-                    className={`inline-flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full border p-2 text-xs transition disabled:opacity-50 ${
-                      drive?.connected
-                        ? "border-gold bg-gold/25 text-gold"
-                        : "border-gold/45 bg-burgundy/80 text-gold/85 hover:border-gold hover:bg-gold hover:text-burgundy"
-                    }`}
-                  >
-                    <FolderOpen size={14} />
-                  </button>
-                  {drive?.hasOAuthConfig && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        drive.driveConnected ? drive.disconnectDrive() : drive.connectDrive()
-                      }
-                      disabled={drive.connecting}
-                      aria-label="Open personal photo collection"
-                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-gold/50 bg-burgundy/80 px-3 py-1.5 text-xs uppercase tracking-[0.12em] text-gold transition hover:bg-gold hover:text-burgundy disabled:opacity-50"
-                    >
-                      <Lock size={12} />
-                      <span className="hidden sm:inline">
-                        {drive.driveConnected ? "Memories Ready" : "Open Collection"}
-                      </span>
-                    </button>
-                  )}
-                </div>
               )}
             </div>
           </div>

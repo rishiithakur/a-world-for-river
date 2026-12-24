@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Download, Heart, Maximize2 } from "lucide-react";
 import { getAllCuratedPhotos, getFinalPortraitPhotos } from "@/config/photos";
 import type { RiverPhoto } from "@/types/photo";
-import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl, hasDirectDriveMedia } from "@/lib/media-url";
 import { AuthedImage } from "@/components/shared/AuthedImage";
 import { PhotoLightbox } from "@/components/shared/PhotoLightbox";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
@@ -32,7 +32,8 @@ export function CuratedPortraitsPage() {
   const [filter, setFilter] = useState<"all" | "portraits" | "keepsakes">("all");
   const [lightboxIdx, setLightboxIdx] = useState<number | null>(null);
   const drive = useDriveSession();
-  const canDownload = !IS_STATIC_PREVIEW || Boolean(drive?.connected);
+  const canDownload =
+    !IS_STATIC_PREVIEW || Boolean(drive?.connected) || allDisplayed.some((p) => hasDirectDriveMedia(p.imageKey));
   const { state: dlState, startQueue, cancel: cancelDl, dismiss: dismissDl } = useSequentialDownload();
 
   const displayed = useMemo(() => {
@@ -163,7 +164,7 @@ export function CuratedPortraitsPage() {
                     <span>Full Screen</span>
                   </button>
 
-                  {!IS_STATIC_PREVIEW && (
+                  {!IS_STATIC_PREVIEW ? (
                     <a
                       href={getMediaUrl(photo.imageKey, "full", {
                         download: true,
@@ -175,7 +176,30 @@ export function CuratedPortraitsPage() {
                       <Download size={12} />
                       <span>Download</span>
                     </a>
-                  )}
+                  ) : hasDirectDriveMedia(photo.imageKey) || drive?.connected ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        startQueue([
+                          {
+                            id: photo.id,
+                            mediaKey: photo.imageKey,
+                            variant: "full",
+                            url: getMediaUrl(photo.imageKey, "full", {
+                              download: true,
+                              filename: `${photo.id}.webp`
+                            }),
+                            filename: `${photo.id}.webp`,
+                            label: photo.title
+                          }
+                        ])
+                      }
+                      className="inline-flex items-center gap-1 rounded-full border border-gold/55 px-3 py-1 text-[11px] uppercase tracking-[0.14em] text-burgundy transition hover:bg-burgundy hover:text-gold"
+                    >
+                      <Download size={12} />
+                      <span>Download</span>
+                    </button>
+                  ) : null}
                 </div>
               </div>
             </motion.div>

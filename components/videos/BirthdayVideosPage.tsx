@@ -15,7 +15,7 @@ import {
 import { getBirthdayCollectionVideos, getVideoSections } from "@/config/videos";
 import { recoveredWrittenMessages } from "@/config/personal-messages";
 import type { RiverVideo, VideoSection } from "@/types/video";
-import { IS_STATIC_PREVIEW, getMediaUrl } from "@/lib/media-url";
+import { IS_STATIC_PREVIEW, getMediaUrl, hasDirectDriveMedia } from "@/lib/media-url";
 import { FloralEnvironment } from "@/components/floral/FloralEnvironment";
 import {
   ProtectedVideoPlayer,
@@ -68,7 +68,8 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const playerRef = useRef<HTMLVideoElement | null>(null);
   const drive = useDriveSession();
-  const canDownload = !IS_STATIC_PREVIEW || Boolean(drive?.connected);
+  const canDownload =
+    !IS_STATIC_PREVIEW || Boolean(drive?.connected) || videos.some((v) => hasDirectDriveMedia(v.videoKey));
   const { state: dlState, startQueue, cancel: cancelDl, dismiss: dismissDl } = useSequentialDownload();
 
   const selectedIdx = useMemo(
@@ -250,13 +251,14 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
                   </div>
                 )}
 
-                {!IS_STATIC_PREVIEW && (
+                {(!IS_STATIC_PREVIEW || hasDirectDriveMedia(activeVideo.videoKey)) && (
                   <a
                     href={getMediaUrl(activeVideo.videoKey, "video-web", {
                       download: true,
                       filename: activeVideo.downloadFilename
                     })}
                     download={activeVideo.downloadFilename}
+                    rel="noopener noreferrer"
                     className="inline-flex items-center justify-center gap-2 rounded-full border border-gold/55 bg-burgundy/80 px-4 py-2.5 text-xs uppercase tracking-[0.18em] text-gold transition hover:bg-gold hover:text-burgundy"
                   >
                     <Download size={14} />
@@ -378,13 +380,14 @@ export function BirthdayVideosPage({ mode }: BirthdayVideosPageProps) {
                               <span>{isSelected ? "Selected" : "Watch"}</span>
                             </button>
 
-                            {!IS_STATIC_PREVIEW && (
+                            {(!IS_STATIC_PREVIEW || hasDirectDriveMedia(video.videoKey)) && (
                               <a
                                 href={getMediaUrl(video.videoKey, "video-web", {
                                   download: true,
                                   filename: video.downloadFilename
                                 })}
                                 download={video.downloadFilename}
+                                rel="noopener noreferrer"
                                 className="inline-flex items-center gap-1.5 rounded-full border border-gold/60 px-3.5 py-1.5 text-xs uppercase tracking-[0.16em] text-burgundy transition hover:bg-gold hover:text-burgundy"
                               >
                                 <Download size={13} />
